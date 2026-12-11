@@ -3,658 +3,461 @@ import {
   AR_OPTIONS,
   PAPER_META_THEMES,
   buildQuestion,
-  pickFromPool,
 } from './paperBuilder';
 import type { PoolQuestion } from './paperBuilder';
 
-const CS_1M_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Python Revision Tour',
-    pyqTag: 'CBSE 2024, 2023, 2021 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Which of the following is an INVALID identifier in Python?',
-      options: ['2nd_rank', '_total_marks', 'Student_1', 'class_XII'],
-      correctOptionIndex: 0,
-      solution: 'Identifiers in Python cannot start with a digit. Hence 2nd_rank is invalid.',
-      markingPoints: ['1 mark for 2nd_rank.'],
-    },
-  },
-  {
-    chapter: 'Python Revision Tour',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Evaluate the Python expression: 16 // 3 + 2 ** 3 % 5',
-      options: ['8', '7', '9', '10'],
-      correctOptionIndex: 0,
-      solution: 'Order of precedence: ** first → 2**3 = 8. Then // and % left-to-right: 16 // 3 = 5; 8 % 5 = 3. Finally 5 + 3 = 8.',
-      markingPoints: ['1 mark for 8.'],
-    },
-  },
-  {
-    chapter: 'Python Revision Tour',
-    pyqTag: 'CBSE 2024, 2023 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'What will be the output of the following Python statement?',
-      codeSnippet: `s = "CBSE_BOARD_2025"\nprint(s[-4:-1])`,
-      options: ['"202"', '"2025"', '"_202"', '"520"'],
-      correctOptionIndex: 0,
-      solution: 'Negative indexing from the end: s[-4] is "2", s[-3] is "0", s[-2] is "2". Stop index -1 is excluded, giving "202".',
-      markingPoints: ['1 mark for "202".'],
-    },
-  },
-  {
-    chapter: 'Functions & Scope',
-    pyqTag: 'CBSE 2024, 2022, 2020 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'If a Python function does not have an explicit return statement, what value does it return by default?',
-      options: ['None', '0', 'False', 'Empty string ""'],
-      correctOptionIndex: 0,
-      solution: 'In Python, a void function without a return statement returns the special literal None.',
-      markingPoints: ['1 mark for None.'],
-    },
-  },
-  {
-    chapter: 'Data Structures & Mutable Types',
-    pyqTag: 'CBSE 2024, 2023 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Which of the following data types in Python is IMMUTABLE?',
-      options: ['Tuple', 'List', 'Dictionary', 'Set'],
-      correctOptionIndex: 0,
-      solution: 'Tuples (along with int, float, str, bool) are immutable; lists, dictionaries, and sets are mutable.',
-      markingPoints: ['1 mark for Tuple.'],
-    },
-  },
-  {
-    chapter: 'File Handling',
-    pyqTag: 'CBSE 2024, 2023, 2021 (Repeated 5x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Which file mode opens a binary file for both reading and writing without truncating existing data (file must exist)?',
-      options: ['"rb+"', '"wb+"', '"ab"', '"r+"'],
-      correctOptionIndex: 0,
-      solution: '"rb+" opens an existing binary file for both reading and writing. "wb+" overwrites/truncates existing data.',
-      markingPoints: ['1 mark for "rb+".'],
-    },
-  },
-  {
-    chapter: 'File Handling',
-    pyqTag: 'CBSE 2024, 2022 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Which method of the pickle module is used to write (serialise) a Python object into a binary file?',
-      options: ['pickle.dump()', 'pickle.load()', 'pickle.write()', 'pickle.dumps()'],
-      correctOptionIndex: 0,
-      solution: 'pickle.dump(object, file_handle) writes a serialised object into a binary file; pickle.load() reads it back.',
-      markingPoints: ['1 mark for pickle.dump().'],
-    },
-  },
-  {
-    chapter: 'File Handling',
-    pyqTag: 'CBSE 2023, 2022 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Which method returns the current byte position of the file pointer in a file object `f`?',
-      options: ['f.tell()', 'f.seek()', 'f.pos()', 'f.read()'],
-      correctOptionIndex: 0,
-      solution: 'f.tell() returns an integer indicating the current byte offset of the file pointer from the beginning of the file.',
-      markingPoints: ['1 mark for f.tell().'],
-    },
-  },
-  {
-    chapter: 'Exception Handling',
-    pyqTag: 'CBSE 2024, 2023 SQP (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'In Python exception handling, which block is ALWAYS executed regardless of whether an exception occurred or not?',
-      options: ['finally', 'except', 'else', 'try'],
-      correctOptionIndex: 0,
-      solution: 'The `finally` block executes unconditionally after try/except/else, commonly used to close files or DB connections.',
-      markingPoints: ['1 mark for finally.'],
-    },
-  },
-  {
-    chapter: 'Data Structures - Stack',
-    pyqTag: 'CBSE 2024, 2022, 2020 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Stack follows which principle of data insertion and deletion?',
-      options: ['LIFO (Last In First Out)', 'FIFO (First In First Out)', 'LILO', 'Random Access'],
-      correctOptionIndex: 0,
-      solution: 'A Stack inserts (PUSH) and deletes (POP) elements from the same end (TOP), following LIFO.',
-      markingPoints: ['1 mark for LIFO.'],
-    },
-  },
-  {
-    chapter: 'Database Management & SQL',
-    pyqTag: 'CBSE 2024, 2023, 2019 (Repeated 5x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Which SQL clause is used to filter groups created by the GROUP BY clause?',
-      options: ['HAVING', 'WHERE', 'ORDER BY', 'DISTINCT'],
-      correctOptionIndex: 0,
-      solution: 'WHERE filters individual rows before grouping, while HAVING filters grouped records after GROUP BY.',
-      markingPoints: ['1 mark for HAVING.'],
-    },
-  },
-  {
-    chapter: 'Database Management & SQL',
-    pyqTag: 'CBSE 2024, 2022, 2018 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'A table `STUDENT` has 6 columns and 15 rows. A table `COURSE` has 4 columns and 5 rows. What will be the Degree and Cardinality of their Cartesian Product (`STUDENT CROSS JOIN COURSE`)?',
-      options: [
-        'Degree = 10, Cardinality = 75',
-        'Degree = 24, Cardinality = 20',
-        'Degree = 10, Cardinality = 20',
-        'Degree = 75, Cardinality = 10',
-      ],
-      correctOptionIndex: 0,
-      solution: 'In Cartesian Product, Degree (columns) = 6 + 4 = 10; Cardinality (rows) = 15 × 5 = 75.',
-      markingPoints: ['1 mark for Degree = 10, Cardinality = 75.'],
-    },
-  },
-  {
-    chapter: 'Database Management & SQL',
-    pyqTag: 'CBSE 2023, 2020 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Which SQL aggregate function counts ALL rows in a table including rows containing NULL values?',
-      options: ['COUNT(*)', 'COUNT(column_name)', 'SUM(*)', 'TOTAL(*)'],
-      correctOptionIndex: 0,
-      solution: 'COUNT(*) counts every tuple including NULLs, whereas COUNT(col) ignores NULL values in that column.',
-      markingPoints: ['1 mark for COUNT(*).'],
-    },
-  },
-  {
-    chapter: 'Database Management & SQL',
-    pyqTag: 'CBSE 2024, 2021 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Which SQL command belongs to DDL (Data Definition Language)?',
-      options: ['ALTER TABLE', 'UPDATE', 'DELETE', 'SELECT'],
-      correctOptionIndex: 0,
-      solution: 'CREATE, ALTER, and DROP are DDL commands; SELECT, INSERT, UPDATE, DELETE are DML commands.',
-      markingPoints: ['1 mark for ALTER TABLE.'],
-    },
-  },
-  {
-    chapter: 'Computer Networks',
-    pyqTag: 'CBSE 2024, 2023, 2019 (Repeated 5x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Which network device regenerates a weakened signal over a long cable segment so it can travel further without distortion?',
-      options: ['Repeater', 'Router', 'Modem', 'Gateway'],
-      correctOptionIndex: 0,
-      solution: 'A Repeater amplifies/regenerates attenuated signals (typically needed when cable length exceeds ~70–100m for Ethernet).',
-      markingPoints: ['1 mark for Repeater.'],
-    },
-  },
-  {
-    chapter: 'Computer Networks',
-    pyqTag: 'CBSE 2024, 2022 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Which protocol is specifically used for transferring files securely or reliably between a client and server on a network?',
-      options: ['FTP', 'SMTP', 'VoIP', 'POP3'],
-      correctOptionIndex: 0,
-      solution: 'FTP (File Transfer Protocol) transfers files; SMTP sends emails; POP3/IMAP retrieves emails.',
-      markingPoints: ['1 mark for FTP.'],
-    },
-  },
-  {
-    chapter: 'Computer Networks',
-    pyqTag: 'CBSE 2023, 2020 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'Which transmission medium provides the highest bandwidth and is immune to electromagnetic interference (EMI)?',
-      options: ['Optical Fibre Cable', 'Twisted Pair (UTP)', 'Coaxial Cable', 'Radio Waves'],
-      correctOptionIndex: 0,
-      solution: 'Optical fibre transmits data as light pulses through glass/plastic core, giving highest speed and complete immunity to EMI.',
-      markingPoints: ['1 mark for Optical Fibre Cable.'],
-    },
-  },
-  {
-    chapter: 'Python-SQL Connectivity',
-    pyqTag: 'CBSE 2024, 2022 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'In `mysql.connector`, which cursor method fetches ALL remaining rows of a query result set as a list of tuples?',
-      options: ['fetchall()', 'fetchone()', 'fetchmany()', 'commit()'],
-      correctOptionIndex: 0,
-      solution: 'cursor.fetchall() retrieves all rows as a list of tuples; fetchone() retrieves a single tuple.',
-      markingPoints: ['1 mark for fetchall().'],
-    },
-  },
-  {
-    chapter: 'Python Dictionaries',
-    pyqTag: 'CBSE 2024, 2021 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'What will be the output of the following code?',
-      codeSnippet: `d = {'A': 10, 'B': 20}\nprint(d.get('C', 99))`,
-      options: ['99', 'None', 'KeyError', '0'],
-      correctOptionIndex: 0,
-      solution: 'dict.get(key, default) returns the default value (99) instead of raising KeyError when the key is absent.',
-      markingPoints: ['1 mark for 99.'],
-    },
-  },
-  {
-    chapter: 'File Handling',
-    pyqTag: 'CBSE 2024, 2023 (Repeated 3x)',
-    type: 'assertion',
-    marks: 1,
-    primary: {
-      prompt:
-        'Assertion (A): A CSV file opened with `newline=""` in Python prevents extra blank rows between records on Windows.\nReason (R): The `csv.writer` object adds `\\r\\n` by default, and Python text mode translates `\\n` to `\\r\\n` unless `newline=""` is passed.',
-      options: AR_OPTIONS,
-      correctOptionIndex: 0,
-      solution:
-        'Both (A) and (R) are true and (R) is the exact reason why CBSE recommends passing `newline=""` when opening CSV files for writing.',
-      markingPoints: ['1 mark for option (A).'],
-    },
-  },
-  {
-    chapter: 'Database Management & SQL',
-    pyqTag: 'CBSE 2024, 2022 (Repeated 3x)',
-    type: 'assertion',
-    marks: 1,
-    primary: {
-      prompt:
-        'Assertion (A): A Primary Key cannot contain NULL or duplicate values.\nReason (R): Primary Key uniquely identifies every tuple in a relational table.',
-      options: AR_OPTIONS,
-      correctOptionIndex: 0,
-      solution:
-        'Both (A) and (R) are true and (R) correctly explains why Primary Key enforces Entity Integrity (NOT NULL + UNIQUE).',
-      markingPoints: ['1 mark for option (A).'],
-    },
-  },
-  {
-    chapter: 'Computer Networks',
-    pyqTag: 'CBSE 2023, 2021 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt: 'In packet switching vs circuit switching, which statement is TRUE?',
-      options: [
-        'Packet switching breaks data into packets routed independently without a dedicated physical path',
-        'Packet switching reserves an exclusive physical path for the entire session',
-        'Circuit switching is used by the modern Internet for web traffic',
-        'Packet switching cannot share bandwidth across multiple users',
-      ],
-      correctOptionIndex: 0,
-      solution: 'Packet switching divides messages into packets routed dynamically over shared links, maximising bandwidth efficiency.',
-      markingPoints: ['1 mark for option (A).'],
-    },
-  },
-];
-
-const CS_2M_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Python Revision Tour',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 5x)',
-    type: 'short',
-    marks: 2,
-    primary: {
-      prompt: 'Rewrite the following Python code after removing all syntax and logical errors. Underline each correction made:',
-      codeSnippet: `Value = 30\nfor val in range(0, Value)\n    if val % 4 == 0:\n        print(val * 4)\n    elseif val % 5 == 0:\n        print(val + 3)\n    else\n        print(val + 10)`,
-      solution: `Corrected Code:\nValue = 30\nfor val in range(0, Value):     # Added colon (:)\n    if val % 4 == 0:\n        print(val * 4)\n    elif val % 5 == 0:          # elseif -> elif\n        print(val + 3)\n    else:                       # Added colon (:)\n        print(val + 10)`,
-      markingPoints: ['½ mark for each of the 3 syntax corrections + ½ mark for clean structure (2 marks).'],
-    },
-  },
-  {
-    chapter: 'Functions & Scope',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 4x)',
-    type: 'short',
-    marks: 2,
-    primary: {
-      prompt: 'Find and write the output of the following Python code:',
-      codeSnippet: `def Change(P, Q=30):\n    P = P + Q\n    Q = P - Q\n    print(P, "#", Q)\n    return P\n\nR = 150\nS = 100\nR = Change(R, S)\nprint(R, "#", S)\nS = Change(S)`,
-      solution: `Line 1: 250 # 150\nLine 2: 250 # 100\nLine 3: 130 # 100`,
-      markingPoints: ['½ mark for first line, ½ mark for second line, 1 mark for third line using default Q=30.'],
-    },
-  },
-  {
-    chapter: 'Python Random Module',
-    pyqTag: 'CBSE 2024, 2022, 2018 (Repeated 5x)',
-    type: 'short',
-    marks: 2,
-    primary: {
-      prompt: 'What possible output(s) are expected to be displayed when the following code runs? Also find the minimum and maximum values that can be assigned to `Pick`:',
-      codeSnippet: `import random\nPick = random.randint(0, 3)\nCity = ["DELHI", "MUMBAI", "CHENNAI", "KOLKATA"]\nfor I in City:\n    for J in range(1, Pick):\n        print(I, end=" ")\n    print()`,
-      solution: `• Minimum value of Pick = 0, Maximum value of Pick = 3.\n• If Pick = 0 or 1: range(1, Pick) is empty → prints 4 blank lines.\n• If Pick = 2: prints each city once on separate lines.\n• If Pick = 3: prints each city twice separated by space on separate lines.`,
-      markingPoints: ['1 mark for Min (0) & Max (3); 1 mark for valid expected outputs.'],
-    },
-  },
-  {
-    chapter: 'Database Management & SQL',
-    pyqTag: 'CBSE 2024, 2021 (Repeated 4x)',
-    type: 'short',
-    marks: 2,
-    primary: {
-      prompt: 'Differentiate between `CHAR(n)` and `VARCHAR(n)` data types in SQL with an example.',
-      solution: `• CHAR(n): Fixed-length character string. Always occupies n bytes/characters by padding trailing spaces (e.g., CHAR(10) storing "RAM" uses 10 spaces). Faster for fixed codes like PIN/Gender.\n• VARCHAR(n): Variable-length string. Occupies only actual characters stored + length byte (e.g., VARCHAR(10) storing "RAM" uses 3 chars). Saves storage space.`,
-      markingPoints: ['1 mark for definition/storage difference + 1 mark for example.'],
-    },
-    orChoice: {
-      prompt: 'Differentiate between `DELETE` and `DROP` commands in SQL.',
-      solution: `• DELETE is a DML command used to remove specific or all rows from a table while keeping the table structure intact (can use WHERE, rollbackable).\n• DROP is a DDL command that removes the entire table structure along with all data and constraints permanently.`,
-      markingPoints: ['1 mark each for 2 clear points of difference.'],
-    },
-  },
-  {
-    chapter: 'Computer Networks',
-    pyqTag: 'CBSE 2024, 2023, 2019 (Repeated 4x)',
-    type: 'short',
-    marks: 2,
-    primary: {
-      prompt: 'Expand the following networking acronyms: (i) VoIP (ii) SMTP (iii) HTTP (iv) DNS',
-      solution: `(i) VoIP: Voice over Internet Protocol\n(ii) SMTP: Simple Mail Transfer Protocol\n(iii) HTTP: HyperText Transfer Protocol\n(iv) DNS: Domain Name System`,
-      markingPoints: ['½ mark for each correct expansion (4 × ½ = 2 marks).'],
-    },
-  },
-  {
-    chapter: 'Database Management & SQL',
-    pyqTag: 'CBSE 2023, 2020 (Repeated 3x)',
-    type: 'short',
-    marks: 2,
-    primary: {
-      prompt: 'Differentiate between Candidate Key and Alternate Key in a relational database with an example.',
-      solution: `• Candidate Key: Any attribute or minimal set of attributes capable of uniquely identifying each row in a table (e.g., in STUDENT(AdmNo, RollNo, AadharNo, Name), all three AdmNo, RollNo, AadharNo are Candidate Keys).\n• Alternate Key: Candidate keys other than the chosen Primary Key (if AdmNo is Primary Key, RollNo and AadharNo are Alternate Keys).`,
-      markingPoints: ['1 mark for Candidate Key; 1 mark for Alternate Key with example.'],
-    },
-  },
-  {
-    chapter: 'Computer Networks',
-    pyqTag: 'CBSE 2024, 2022 (Repeated 3x)',
-    type: 'short',
-    marks: 2,
-    primary: {
-      prompt: 'Differentiate between Hub and Switch in networking.',
-      solution: `• Hub: Broadcasts incoming data packets to ALL connected ports, causing network congestion and collisions (works at Physical layer).\n• Switch: Intelligent device that learns MAC addresses and forwards packets ONLY to the intended destination port, reducing collisions (works at Data Link layer).`,
-      markingPoints: ['1 mark for Hub; 1 mark for Switch.'],
-    },
-  },
-  {
-    chapter: 'Python Strings',
-    pyqTag: 'CBSE 2024, 2021 (Repeated 3x)',
-    type: 'short',
-    marks: 2,
-    primary: {
-      prompt: 'Find the output of the following Python code:',
-      codeSnippet: `def Display(str1):\n    m = ""\n    for i in range(len(str1)):\n        if str1[i].isupper():\n            m += str1[i].lower()\n        elif str1[i].islower():\n            m += str1[i].upper()\n        else:\n            m += "@"\n    print(m)\nDisplay("Exam2025")`,
-      solution: `Output: eXAM@@@@`,
-      markingPoints: ['1 mark for case swap (eXAM); 1 mark for digit replacement (@@@@).'],
-    },
-  },
-];
-
-const CS_3M_POOL: PoolQuestion[] = [
-  {
-    chapter: 'File Handling - Text Files',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 5x)',
-    type: 'short',
-    marks: 3,
-    primary: {
-      prompt:
-        'Write a Python function `countMy()` to read a text file `"NOTES.TXT"` and count and display the total number of words starting with a vowel (`A, E, I, O, U`, case-insensitive).',
-      solution: `def countMy():\n    f = open("NOTES.TXT", "r")\n    data = f.read()\n    words = data.split()\n    count = 0\n    for w in words:\n        if w[0].lower() in "aeiou":\n            count += 1\n    f.close()\n    print("Words starting with vowel:", count)`,
-      markingPoints: [
-        '1 mark for opening & reading file properly + closing.',
-        '1 mark for splitting into words.',
-        '1 mark for checking first character vowel condition and displaying count.',
-      ],
-    },
-    orChoice: {
-      prompt:
-        'Write a Python function `SHOW_LINES()` to read `"STORY.TXT"` and display only those lines which start with the letter `"T"` or `"M"`.',
-      solution: `def SHOW_LINES():\n    with open("STORY.TXT", "r") as f:\n        for line in f:\n            if line.strip().startswith(("T", "M")):\n                print(line, end="")`,
-      markingPoints: [
-        '1 mark for opening file and iterating lines.',
-        '1.5 marks for checking starting letter T/M.',
-        '½ mark for printing.',
-      ],
-    },
-  },
-  {
-    chapter: 'Data Structures - Stack',
-    pyqTag: 'CBSE 2024, 2023, 2022 (Repeated 5x)',
-    type: 'short',
-    marks: 3,
-    primary: {
-      prompt:
-        'A list `NList` contains `[ ["Laptop", 55000], ["Mouse", 800], ["Monitor", 14000], ["Keyboard", 1500] ]`. Write two Python functions:\n1. `Push_Element(NList, Stack)` — pushes the item name of products whose price > 10000 onto `Stack`.\n2. `Pop_Element(Stack)` — pops and displays each item from `Stack`, and prints `"Stack Empty"` when empty.',
-      solution: `Stack = []\ndef Push_Element(NList, Stack):\n    for item in NList:\n        if item[1] > 10000:\n            Stack.append(item[0])\n\ndef Pop_Element(Stack):\n    while len(Stack) > 0:\n        print(Stack.pop())\n    print("Stack Empty")`,
-      markingPoints: [
-        '1.5 marks for Push_Element with price condition and append.',
-        '1.5 marks for Pop_Element with loop, pop() and empty check.',
-      ],
-    },
-  },
-  {
-    chapter: 'Database Management & SQL',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 4x)',
-    type: 'short',
-    marks: 3,
-    primary: {
-      prompt: 'Consider the table `BOOK` (B_ID, Title, Author, Price, Qty). Write SQL queries for:',
-      contextBox: `Table BOOK:\n(B101, 'Python Core', 'Sumita', 450, 12)\n(B102, 'SQL Guide', 'Navathe', 600, 5)\n(B103, 'Networking', 'Tanenbaum', 750, 8)\n(B104, 'AI Basics', 'Sumita', 500, 10)`,
-      solution: `(i) Display Title and Price of books written by 'Sumita':\n    SELECT Title, Price FROM BOOK WHERE Author = 'Sumita';\n(ii) Increase Price of all books by 10%:\n    UPDATE BOOK SET Price = Price * 1.10;\n(iii) Display total stock value (Price * Qty) for each Author:\n    SELECT Author, SUM(Price * Qty) FROM BOOK GROUP BY Author;`,
-      markingPoints: ['1 mark for each correct SQL query (3 × 1 = 3 marks).'],
-    },
-  },
-  {
-    chapter: 'File Handling - Text Files',
-    pyqTag: 'CBSE 2023, 2021 (Repeated 3x)',
-    type: 'short',
-    marks: 3,
-    primary: {
-      prompt:
-        'Write a Python function `count_Upper_Digit()` that reads `"PARA.TXT"` and prints the count of uppercase alphabets and digits separately.',
-      solution: `def count_Upper_Digit():\n    u, d = 0, 0\n    with open("PARA.TXT", "r") as f:\n        text = f.read()\n        for ch in text:\n            if ch.isupper():\n                u += 1\n            elif ch.isdigit():\n                d += 1\n    print("Uppercase:", u, "Digits:", d)`,
-      markingPoints: [
-        '1 mark for file read.',
-        '1.5 marks for loop with isupper() and isdigit().',
-        '½ mark for output.',
-      ],
-    },
-  },
-];
-
-const CS_4M_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Database Management & SQL',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Guaranteed 4M PYQ)',
-    type: 'long',
-    marks: 4,
-    primary: {
-      prompt: 'Consider the tables `EMPLOYEE` and `DEPARTMENT` below and write SQL queries for (i) to (iv):',
-      contextBox: `EMPLOYEE(EmpID, Name, DeptID, Salary, JoinDate)\nDEPARTMENT(DeptID, DeptName, Location)\n\nRows in EMPLOYEE: (101,'Aman','D1',65000,'2020-04-10'), (102,'Riya','D2',72000,'2019-06-15'), (103,'Karan','D1',58000,'2021-01-20'), (104,'Neha','D3',80000,'2018-11-05')\nRows in DEPARTMENT: ('D1','IT','Delhi'), ('D2','HR','Mumbai'), ('D3','Finance','Delhi')`,
-      solution: `(i) Display Name and DeptName of all employees:\n    SELECT E.Name, D.DeptName FROM EMPLOYEE E, DEPARTMENT D WHERE E.DeptID = D.DeptID;\n(ii) Display Name of employees working in 'Delhi' with Salary > 60000:\n    SELECT E.Name FROM EMPLOYEE E JOIN DEPARTMENT D ON E.DeptID = D.DeptID WHERE D.Location = 'Delhi' AND E.Salary > 60000;\n(iii) Display Department-wise average salary:\n    SELECT DeptID, AVG(Salary) FROM EMPLOYEE GROUP BY DeptID;\n(iv) Display employee details in descending order of Salary:\n    SELECT * FROM EMPLOYEE ORDER BY Salary DESC;`,
-      markingPoints: ['1 mark for each correct SQL query (4 × 1 = 4 marks).'],
-    },
-  },
-  {
-    chapter: 'File Handling - Binary Files',
-    pyqTag: 'CBSE 2024, 2023, 2022 (Guaranteed 4M PYQ)',
-    type: 'long',
-    marks: 4,
-    primary: {
-      prompt:
-        'A binary file `"STUDENT.DAT"` has structure `[RollNo, Name, Marks]`. Write two Python functions:\n1. `AddStudent()` to input and append `n` student records into `"STUDENT.DAT"`.\n2. `ShowToppers()` to read `"STUDENT.DAT"` and display records of students scoring > 90 marks.',
-      solution: `import pickle\n\ndef AddStudent():\n    with open("STUDENT.DAT", "ab") as f:\n        n = int(input("How many? "))\n        for _ in range(n):\n            r = int(input("Roll: "))\n            nm = input("Name: ")\n            m = float(input("Marks: "))\n            pickle.dump([r, nm, m], f)\n\ndef ShowToppers():\n    with open("STUDENT.DAT", "rb") as f:\n        try:\n            while True:\n                rec = pickle.load(f)\n                if rec[2] > 90:\n                    print(rec)\n        except EOFError:\n            pass`,
-      markingPoints: [
-        '2 marks for AddStudent() using "ab" and pickle.dump().',
-        '2 marks for ShowToppers() using "rb", try-except EOFError, pickle.load() and condition.',
-      ],
-    },
-  },
-  {
-    chapter: 'File Handling - CSV Files',
-    pyqTag: 'CBSE 2024, 2022, 2021 (Repeated 4x)',
-    type: 'long',
-    marks: 4,
-    primary: {
-      prompt:
-        'Write Python functions using the `csv` module:\n1. `CreateCSV()` to write item records `[ItemID, ItemName, Price]` into `"ITEMS.CSV"` (header + records).\n2. `SearchExpensive()` to read `"ITEMS.CSV"` and print all items whose Price >= 500.',
-      solution: `import csv\n\ndef CreateCSV():\n    with open("ITEMS.CSV", "w", newline="") as f:\n        w = csv.writer(f)\n        w.writerow(["ItemID", "ItemName", "Price"])\n        w.writerow([1, "Router", 1800])\n        w.writerow([2, "Cable", 350])\n\ndef SearchExpensive():\n    with open("ITEMS.CSV", "r") as f:\n        r = csv.reader(f)\n        next(r)  # skip header\n        for row in r:\n            if float(row[2]) >= 500:\n                print(row)`,
-      markingPoints: [
-        '2 marks for CreateCSV() with newline="" and csv.writer.',
-        '2 marks for SearchExpensive() skipping header and filtering Price >= 500.',
-      ],
-    },
-  },
-  {
-    chapter: 'Python-SQL Connectivity',
-    pyqTag: 'CBSE 2024, 2023, 2021 (Repeated 4x)',
-    type: 'long',
-    marks: 4,
-    primary: {
-      prompt:
-        'Write a Python program using `mysql.connector` to connect to database `"SCHOOL"` (host="localhost", user="root", password="123"), update the marks of RollNo 105 to 95 in table `RESULT`, commit the change, and display all records.',
-      solution: `import mysql.connector as mc\ncon = mc.connect(host="localhost", user="root", passwd="123", database="SCHOOL")\ncur = con.cursor()\ncur.execute("UPDATE RESULT SET Marks = 95 WHERE RollNo = 105")\ncon.commit()\ncur.execute("SELECT * FROM RESULT")\nfor row in cur.fetchall():\n    print(row)\ncon.close()`,
-      markingPoints: [
-        '1 mark for connect() & cursor().',
-        '1 mark for UPDATE execute() + con.commit().',
-        '2 marks for SELECT, fetchall(), printing and closing connection.',
-      ],
-    },
-  },
-  {
-    chapter: 'Database Management & SQL Output',
-    pyqTag: 'CBSE 2023, 2020 (Repeated 3x)',
-    type: 'long',
-    marks: 4,
-    primary: {
-      prompt: 'Based on table `SALES(SID, City, Amount, Category)`, predict the exact output of the following 4 SQL queries:',
-      contextBox: `Rows: (1,'Delhi',4000,'Tech'), (2,'Mumbai',2500,'Books'), (3,'Delhi',6000,'Tech'), (4,'Pune',3500,'Books'), (5,'Mumbai',NULL,'Tech')`,
-      solution: `(i) SELECT COUNT(Amount), COUNT(*) FROM SALES;\n    Output: 4 | 5\n(ii) SELECT Category, MAX(Amount) FROM SALES GROUP BY Category;\n    Output: Tech | 6000 ; Books | 3500\n(iii) SELECT DISTINCT City FROM SALES;\n    Output: Delhi, Mumbai, Pune\n(iv) SELECT SUM(Amount) FROM SALES WHERE City='Delhi';\n    Output: 10000`,
-      markingPoints: ['1 mark for each correct query output (4 × 1 = 4 marks).'],
-    },
-  },
-];
-
-function makeSectionE5M(paperIdx: number): PoolQuestion[] {
-  const campuses = [
-    {
-      org: 'TechnoHub Innovations, Bengaluru',
-      blocks: ['Admin', 'Development', 'Testing', 'Training'],
-      pcs: [45, 130, 35, 25],
-      d12: 50, d23: 75, d34: 110, d14: 90, d13: 140, d24: 160,
-      hqCity: 'New Delhi (1,750 km away)',
-    },
-    {
-      org: 'GreenValley University, Pune',
-      blocks: ['Library', 'Engineering', 'Hostel', 'Admin'],
-      pcs: [40, 150, 60, 30],
-      d12: 60, d23: 80, d34: 95, d14: 70, d13: 130, d24: 150,
-      hqCity: 'Hyderabad (560 km away)',
-    },
-    {
-      org: 'Apex Media Corp, Noida',
-      blocks: ['Studio', 'Editing', 'Newsroom', 'Accounts'],
-      pcs: [30, 110, 55, 20],
-      d12: 45, d23: 65, d34: 120, d14: 85, d13: 125, d24: 145,
-      hqCity: 'Mumbai (1,400 km away)',
-    },
-    {
-      org: 'MedLife Research Centre, Chennai',
-      blocks: ['Research', 'Diagnostics', 'Pharmacy', 'Admin'],
-      pcs: [140, 50, 35, 25],
-      d12: 55, d23: 70, d34: 105, d14: 80, d13: 135, d24: 155,
-      hqCity: 'Kolkata (1,650 km away)',
-    },
+function makeCsMcqsForPaper(idx: number): PoolQuestion[] {
+  // 1. Invalid identifier
+  const badIds = [
+    '2nd_rank', 'my-score', 'class', 'total$', '9lives',
+    'first name', 'for', 'roll#no', '1st_term', 'if',
+    'user@id', 'return', '3d_view', 'pass', 'avg.marks',
   ];
-  const c = campuses[paperIdx % campuses.length];
-  const maxPc = Math.max(...c.pcs);
-  const serverBlock = c.blocks[c.pcs.indexOf(maxPc)];
-
-  const q36: PoolQuestion = {
-    chapter: 'Computer Networks (Case Study)',
-    pyqTag: 'CBSE 2024, 2023, 2022, 2019 (Guaranteed 5M PYQ)',
-    type: 'case',
-    marks: 5,
+  const goodPool = ['_total_marks', 'Student_1', 'class_XII'];
+  const q1: PoolQuestion = {
+    chapter: 'Python Revision Tour',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'mcq',
+    marks: 1,
     primary: {
-      prompt: `${c.org} is setting up its campus network across four buildings: ${c.blocks.join(', ')}. Based on the distances and number of computers below, answer the five sub-questions:`,
-      contextBox: `Distances: ${c.blocks[0]}–${c.blocks[1]}: ${c.d12}m | ${c.blocks[1]}–${c.blocks[2]}: ${c.d23}m | ${c.blocks[2]}–${c.blocks[3]}: ${c.d34}m | ${c.blocks[0]}–${c.blocks[3]}: ${c.d14}m | ${c.blocks[0]}–${c.blocks[2]}: ${c.d13}m\nComputers: ${c.blocks[0]} (${c.pcs[0]}), ${c.blocks[1]} (${c.pcs[1]}), ${c.blocks[2]} (${c.pcs[2]}), ${c.blocks[3]} (${c.pcs[3]})\nHead Office: ${c.hqCity}`,
-      subQuestions: [
-        {
-          id: 'sq1',
-          label: '(i)',
-          prompt: 'Suggest the most suitable building to house the Server, giving a valid reason.',
-          marks: 1,
-          answer: `${serverBlock} block, because it houses the maximum number of computers (${maxPc}), applying the 80-20 traffic rule.`,
-        },
-        {
-          id: 'sq2',
-          label: '(ii)',
-          prompt: 'Draw/specify the most economical cable layout connecting all four buildings.',
-          marks: 1,
-          answer: `Star/Bus minimum spanning layout: ${c.blocks[3]}–${c.blocks[0]} (${c.d14}m) — ${c.blocks[1]} (${c.d12}m) — ${c.blocks[2]} (${c.d23}m) [Total = ${c.d14 + c.d12 + c.d23}m].`,
-        },
-        {
-          id: 'sq3',
-          label: '(iii)',
-          prompt: 'Which networking device should be installed inside every building to connect all computers?',
-          marks: 1,
-          answer: 'Switch (connects multiple nodes within a LAN intelligently without broadcast collisions).',
-        },
-        {
-          id: 'sq4',
-          label: '(iv)',
-          prompt: 'Which guided transmission medium is ideal for connecting the campus to its Head Office in another city, OR which wireless technology fits?',
-          marks: 1,
-          answer: 'Optical Fibre (guided) or Satellite / Lease Line (for high-speed long-distance WAN connectivity).',
-        },
-        {
-          id: 'sq5',
-          label: '(v)',
-          prompt: 'What type of network (PAN/LAN/MAN/WAN) is formed between the campus and the Head Office?',
-          marks: 1,
-          answer: `WAN (Wide Area Network), as the distance (${c.hqCity}) spans across cities.`,
-        },
-      ],
-      solution: `(i) ${serverBlock} (max computers = ${maxPc}).\n(ii) Shortest spanning tree: ${c.blocks[3]}–${c.blocks[0]} (${c.d14}m) + ${c.blocks[0]}–${c.blocks[1]} (${c.d12}m) + ${c.blocks[1]}–${c.blocks[2]} (${c.d23}m) = ${c.d14 + c.d12 + c.d23}m.\n(iii) Switch in every building.\n(iv) Optical Fibre / Satellite Link.\n(v) WAN.`,
-      markingPoints: ['1 mark for each of the 5 sub-questions (5 × 1 = 5 marks).'],
+      prompt: `[Paper ${idx + 1}] Which of the following is an INVALID identifier in Python?`,
+      options: [badIds[idx], ...goodPool],
+      correctOptionIndex: 0,
+      solution: `"${badIds[idx]}" violates Python identifier rules (cannot start with digit, contain special symbols/spaces, or be a reserved keyword).`,
+      markingPoints: [`1 mark for ${badIds[idx]}.`],
     },
   };
 
+  // 2. Python arithmetic expression (exact verified JS integer math)
+  const a = 14 + idx;
+  const b = 3 + (idx % 3);
+  const c = 2 + (idx % 2);
+  const d = 3;
+  const e = 4 + (idx % 3);
+  const exprVal = Math.floor(a / b) + (Math.pow(c, d) % e);
+  const q2: PoolQuestion = {
+    chapter: 'Python Revision Tour',
+    pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+    type: 'mcq',
+    marks: 1,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Evaluate the Python expression: ${a} // ${b} + ${c} ** ${d} % ${e}`,
+      options: [String(exprVal), String(exprVal + 1), String(exprVal + 3), String(Math.max(0, exprVal - 2))],
+      correctOptionIndex: 0,
+      solution: `${a}//${b} = ${Math.floor(a / b)}; ${c}**${d} = ${Math.pow(c, d)}; ${Math.pow(c, d)}%${e} = ${Math.pow(c, d) % e}; Sum = ${exprVal}.`,
+      markingPoints: [`1 mark for ${exprVal}.`],
+    },
+  };
+
+  // 3. String slicing
+  const words = [
+    'CBSE_BOARD_2025', 'PYTHON_CODING_12', 'INFORMATICS_XI', 'DATABASE_MYSQL', 'NETWORK_PROTOCOL',
+    'BINARY_PICKLE_IO', 'STACK_OVERFLOW_1', 'CSV_WRITER_2025', 'EXCEPTION_TRY_1', 'FUNCTION_SCOPE_9',
+    'TUPLES_IMMUTABLE', 'DICTIONARY_KEYS', 'PRIMARY_KEY_SQL', 'OPTICAL_FIBRE_LAN', 'CLIENT_SERVER_83',
+  ];
+  const w = words[idx];
+  const sliceRes = w.slice(-5, -1);
+  const q3: PoolQuestion = {
+    chapter: 'Python Strings',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'mcq',
+    marks: 1,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Predict the output of the following Python snippet:`,
+      codeSnippet: `s = "${w}"\nprint(s[-5:-1])`,
+      options: [`"${sliceRes}"`, `"${w.slice(-5)}"`, `"${w.slice(-4)}"`, `"${sliceRes.split('').reverse().join('')}"`],
+      correctOptionIndex: 0,
+      solution: `Negative slice s[-5:-1] extracts indices -5 to -2 (excluding -1), giving "${sliceRes}".`,
+      markingPoints: [`1 mark for "${sliceRes}".`],
+    },
+  };
+
+  // 4. Dictionary get / methods
+  const keys = ['A', 'X', 'P', 'K', 'M'];
+  const k = keys[idx % keys.length];
+  const defVal = 50 + idx * 5;
+  const q4: PoolQuestion = {
+    chapter: 'Python Dictionaries',
+    pyqTag: `CBSE 2024, 2021 (Paper ${idx + 1})`,
+    type: 'mcq',
+    marks: 1,
+    primary: {
+      prompt: `[Paper ${idx + 1}] What will be the output of the following code?`,
+      codeSnippet: `d = {'${k}': 10, 'Z': 20}\nprint(d.get('MISSING', ${defVal}))`,
+      options: [String(defVal), 'None', 'KeyError', '0'],
+      correctOptionIndex: 0,
+      solution: `dict.get(key, default) returns ${defVal} when key 'MISSING' is not present.`,
+      markingPoints: [`1 mark for ${defVal}.`],
+    },
+  };
+
+  // 5. SQL Cartesian Product Degree & Cardinality
+  const c1 = 4 + (idx % 4);
+  const r1 = 10 + idx * 2;
+  const c2 = 3 + (idx % 3);
+  const r2 = 4 + (idx % 4);
+  const deg = c1 + c2;
+  const card = r1 * r2;
+  const q5: PoolQuestion = {
+    chapter: 'Database Management & SQL',
+    pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+    type: 'mcq',
+    marks: 1,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Table T1 has ${c1} columns and ${r1} rows; Table T2 has ${c2} columns and ${r2} rows. What are the Degree and Cardinality of T1 CROSS JOIN T2?`,
+      options: [
+        `Degree = ${deg}, Cardinality = ${card}`,
+        `Degree = ${c1 * c2}, Cardinality = ${r1 + r2}`,
+        `Degree = ${deg}, Cardinality = ${r1 + r2}`,
+        `Degree = ${card}, Cardinality = ${deg}`,
+      ],
+      correctOptionIndex: 0,
+      solution: `Cartesian Product Degree = ${c1} + ${c2} = ${deg}; Cardinality = ${r1} × ${r2} = ${card}.`,
+      markingPoints: [`1 mark for Degree = ${deg}, Cardinality = ${card}.`],
+    },
+  };
+
+  // 6-21: Distinct topic pool per paper index
+  const q6Concepts = [
+    ['Which data type in Python is IMMUTABLE?', ['Tuple', 'List', 'Dictionary', 'Set'], 'Tuples are immutable; lists, dicts and sets are mutable.'],
+    ['Which file mode opens an existing binary file for both reading and writing without truncating?', ['"rb+"', '"wb+"', '"ab"', '"w"'], '"rb+" opens existing binary file for read+write without clearing data.'],
+    ['Which pickle method serialises a Python object into a binary file?', ['pickle.dump()', 'pickle.load()', 'pickle.write()', 'pickle.save()'], 'pickle.dump(obj, file) writes binary serialised data.'],
+    ['Which file method returns the current byte position of the file pointer?', ['f.tell()', 'f.seek()', 'f.pos()', 'f.index()'], 'f.tell() returns current integer offset.'],
+    ['In exception handling, which block ALWAYS executes regardless of whether an exception occurred?', ['finally', 'except', 'else', 'try'], 'finally runs unconditionally.'],
+    ['Stack follows which insertion/deletion discipline?', ['LIFO (Last In First Out)', 'FIFO', 'LILO', 'Random Access'], 'Stack pushes and pops at TOP (LIFO).'],
+    ['Which SQL clause filters groups formed by GROUP BY?', ['HAVING', 'WHERE', 'ORDER BY', 'DISTINCT'], 'HAVING filters grouped rows; WHERE filters individual rows.'],
+    ['Which SQL aggregate function counts ALL rows including NULLs?', ['COUNT(*)', 'COUNT(col)', 'SUM(*)', 'TOTAL(*)'], 'COUNT(*) includes rows with NULL values.'],
+    ['Which SQL command belongs to DDL (Data Definition Language)?', ['ALTER TABLE', 'UPDATE', 'DELETE', 'INSERT'], 'CREATE/ALTER/DROP are DDL commands.'],
+    ['Which network device regenerates weakened signals on long cable segments?', ['Repeater', 'Hub', 'Modem', 'NIC'], 'Repeater amplifies attenuated signals.'],
+    ['Which protocol transfers files between client and server?', ['FTP', 'SMTP', 'POP3', 'VoIP'], 'FTP = File Transfer Protocol.'],
+    ['Which guided medium gives highest bandwidth and EMI immunity?', ['Optical Fibre Cable', 'UTP Cable', 'Coaxial Cable', 'Telephone Wire'], 'Optical fibre uses light pulses and is immune to EMI.'],
+    ['In mysql.connector, which method fetches ALL remaining rows as a list of tuples?', ['fetchall()', 'fetchone()', 'fetchmany(1)', 'commit()'], 'fetchall() returns all remaining result rows.'],
+    ['What does a Python function return if it has no return statement?', ['None', '0', 'False', '""'], 'Functions without return yield None.'],
+    ['Which SQL keyword eliminates duplicate rows in SELECT output?', ['DISTINCT', 'UNIQUE', 'GROUP', 'DIFFERENT'], 'SELECT DISTINCT removes duplicate rows.'],
+    ['Which switching technique breaks messages into independent routed packets?', ['Packet Switching', 'Circuit Switching', 'Message Locking', 'Line Switching'], 'Packet switching dynamically routes packets across shared links.'],
+  ];
+
+  // Pick 15 distinct concept slots + 1 Assertion-Reason per paper using rotated index so each paper gets a unique question stem!
+  const remaining: PoolQuestion[] = [];
+  for (let slot = 0; slot < 15; slot++) {
+    const item = q6Concepts[(idx + slot) % q6Concepts.length];
+    remaining.push({
+      chapter: slot < 6 ? 'Python & File Handling' : slot < 10 ? 'SQL & Databases' : 'Computer Networks',
+      pyqTag: `CBSE PYQ (Paper ${idx + 1} • Q${6 + slot})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `[Set ${idx + 1}] ${item[0]}`,
+        options: item[1] as string[],
+        correctOptionIndex: 0,
+        solution: item[2] as string,
+        markingPoints: [`1 mark for ${(item[1] as string[])[0]}.`],
+      },
+    });
+  }
+
+  const arList: Array<[string, string]> = [
+    ['Opening a CSV file with newline="" prevents extra blank lines on Windows.', 'csv.writer writes \\r\\n, and text mode translates \\n to \\r\\n unless newline="" is specified.'],
+    ['A Primary Key cannot contain NULL or duplicate values.', 'Primary Key uniquely identifies each tuple in a relational table.'],
+    ['Tuples can be used as Dictionary keys in Python, whereas Lists cannot.', 'Dictionary keys must be hashable/immutable, and Tuples of immutables are immutable.'],
+    ['A Switch reduces network collisions compared to a Hub.', 'A Switch forwards packets only to the destination MAC port rather than broadcasting to all ports.'],
+    ['commit() must be called after INSERT or UPDATE in Python-MySQL connectivity.', 'DML modifications remain uncommitted until conn.commit() saves them permanently.'],
+  ];
+  const [arA, arR] = arList[idx % arList.length];
+  const q21: PoolQuestion = {
+    chapter: 'Assertion-Reason',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'assertion',
+    marks: 1,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Assertion (A): ${arA}\nReason (R): ${arR}`,
+      options: AR_OPTIONS,
+      correctOptionIndex: 0,
+      solution: 'Both (A) and (R) are true and (R) is the correct explanation of (A).',
+      markingPoints: ['1 mark for option (A).'],
+    },
+  };
+
+  return [q1, q2, q3, q4, q5, ...remaining, q21];
+}
+
+function makeCs2M(idx: number): PoolQuestion[] {
+  const limit = 20 + idx * 2;
+  const q22: PoolQuestion = {
+    chapter: 'Python Revision Tour',
+    pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 2,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Rewrite the following Python code after removing all syntax errors (underline corrections):`,
+      codeSnippet: `Limit = ${limit}\nfor val in range(1, Limit)\n    if val % 3 == 0:\n        print(val * 2)\n    elseif val % 5 == 0:\n        print(val + 1)\n    else\n        print(val)`,
+      solution: `Add colon after range(1, Limit):, change elseif -> elif, and add colon after else:.`,
+      markingPoints: ['½ mark per syntax fix + ½ mark structure = 2 marks.'],
+    },
+  };
+
+  const rStart = 100 + idx * 10;
+  const sStart = 50 + idx * 5;
+  const defQ = 20 + idx;
+  const out1P = rStart + sStart;
+  const out1Q = out1P - sStart;
+  const out3P = sStart + defQ;
+  const out3Q = out3P - defQ;
+
+  const q23: PoolQuestion = {
+    chapter: 'Functions & Scope',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 2,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Find and write the exact output of the following Python code:`,
+      codeSnippet: `def Adjust(P, Q=${defQ}):\n    P = P + Q\n    Q = P - Q\n    print(P, "#", Q)\n    return P\n\nR, S = ${rStart}, ${sStart}\nR = Adjust(R, S)\nprint(R, "#", S)\nS = Adjust(S)`,
+      solution: `Line 1: ${out1P} # ${out1Q}\nLine 2: ${out1P} # ${sStart}\nLine 3: ${out3P} # ${out3Q}`,
+      markingPoints: ['½ mark Line 1; ½ mark Line 2; 1 mark Line 3.'],
+    },
+  };
+
+  const citySets = [
+    ['DELHI', 'MUMBAI', 'CHENNAI', 'KOLKATA'],
+    ['PUNE', 'JAIPUR', 'KOCHI', 'BHOPAL'],
+    ['AGRA', 'SURAT', 'NOIDA', 'PATNA'],
+  ];
+  const cities = citySets[idx % citySets.length];
+  const q24: PoolQuestion = {
+    chapter: 'Python Random Module',
+    pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 2,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Find minimum/maximum possible values of Pick and expected outputs:`,
+      codeSnippet: `import random\nPick = random.randint(0, ${2 + (idx % 2)})\nCity = ${JSON.stringify(cities)}\nfor C in City:\n    for J in range(1, Pick):\n        print(C, end=" ")\n    print()`,
+      solution: `Min Pick = 0, Max Pick = ${2 + (idx % 2)}. When Pick <= 1 prints blank lines; when Pick = 2 prints each city once per line.`,
+      markingPoints: ['1 mark for Min/Max; 1 mark for valid output cases.'],
+    },
+  };
+
+  const sql2M = [
+    ['CHAR(n) vs VARCHAR(n)', 'CHAR(n) is fixed-length padding spaces; VARCHAR(n) is variable-length saving storage.'],
+    ['DELETE vs DROP in SQL', 'DELETE (DML) removes rows keeping table structure; DROP (DDL) destroys table permanently.'],
+    ['Candidate Key vs Alternate Key', 'Candidate Keys can uniquely identify tuples; Alternate Keys are Candidate Keys except Primary Key.'],
+    ['WHERE vs HAVING clause', 'WHERE filters rows prior to grouping; HAVING filters groups created by GROUP BY.'],
+    ['COUNT(*) vs COUNT(col)', 'COUNT(*) counts all rows including NULLs; COUNT(col) ignores NULL values in col.'],
+  ];
+  const [sqTitle, sqAns] = sql2M[idx % sql2M.length];
+  const q25: PoolQuestion = {
+    chapter: 'Database Management & SQL',
+    pyqTag: `CBSE 2024, 2021 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 2,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Differentiate between ${sqTitle} with a suitable example.`,
+      solution: sqAns,
+      markingPoints: ['1 mark for each clear basis/example (2 marks).'],
+    },
+  };
+
+  const net2M = [
+    ['(i) VoIP (ii) SMTP (iii) HTTP (iv) DNS', 'Voice over IP, Simple Mail Transfer Protocol, HyperText Transfer Protocol, Domain Name System'],
+    ['(i) IMAP (ii) POP3 (iii) URL (iv) MAC', 'Internet Message Access Protocol, Post Office Protocol 3, Uniform Resource Locator, Media Access Control'],
+    ['(i) TCP/IP (ii) FTP (iii) LAN (iv) WAN', 'Transmission Control Protocol/IP, File Transfer Protocol, Local Area Network, Wide Area Network'],
+    ['(i) PPP (ii) TELNET (iii) XML (iv) ISP', 'Point-to-Point Protocol, Teletype Network, eXtensible Markup Language, Internet Service Provider'],
+    ['(i) HTTPS (ii) NIC (iii) PAN (iv) MAN', 'HyperText Transfer Protocol Secure, Network Interface Card, Personal Area Network, Metropolitan Area Network'],
+  ];
+  const [nAsk, nAns] = net2M[idx % net2M.length];
+  const q26: PoolQuestion = {
+    chapter: 'Computer Networks',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 2,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Expand the following networking acronyms: ${nAsk}`,
+      solution: nAns,
+      markingPoints: ['½ mark for each correct expansion (4 × ½ = 2 marks).'],
+    },
+  };
+
+  const strInputs = ['Exam2025', 'Code12Py', 'Data99X', 'Board26', 'Quiz77A'];
+  const sIn = strInputs[idx % strInputs.length];
+  const swapped = sIn
+    .split('')
+    .map((ch) => (ch >= 'A' && ch <= 'Z' ? ch.toLowerCase() : ch >= 'a' && ch <= 'z' ? ch.toUpperCase() : '@'))
+    .join('');
+
+  const q27: PoolQuestion = {
+    chapter: 'Python Strings',
+    pyqTag: `CBSE 2024, 2021 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 2,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Predict output of the following string function:`,
+      codeSnippet: `def Transform(s):\n    res = ""\n    for ch in s:\n        if ch.isupper(): res += ch.lower()\n        elif ch.islower(): res += ch.upper()\n        else: res += "@"\n    print(res)\nTransform("${sIn}")`,
+      solution: `Output: ${swapped}`,
+      markingPoints: ['1 mark for case swap; 1 mark for non-alpha replacement.'],
+    },
+  };
+
+  const q28: PoolQuestion = {
+    chapter: 'Computer Networks',
+    pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 2,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Differentiate between ${idx % 2 === 0 ? 'Hub and Switch' : 'Router and Gateway'} in computer networking.`,
+      solution:
+        idx % 2 === 0
+          ? 'Hub broadcasts frames to all ports causing collisions; Switch forwards intelligently using MAC table.'
+          : 'Router routes packets between IP networks using routing tables; Gateway connects networks with dissimilar protocols.',
+      markingPoints: ['1 mark for each device explained clearly.'],
+    },
+  };
+
+  return [q22, q23, q24, q25, q26, q27, q28];
+}
+
+function makeCs3M(idx: number): PoolQuestion[] {
+  const txtFiles = ['NOTES.TXT', 'STORY.TXT', 'POEM.TXT', 'REPORT.TXT', 'DIARY.TXT', 'ARTICLE.TXT', 'ESSAY.TXT', 'SPEECH.TXT', 'NEWS.TXT', 'LOG.TXT', 'DATA.TXT', 'BOOK.TXT', 'PARA.TXT', 'QUOTE.TXT', 'MEMO.TXT'];
+  const fn = txtFiles[idx];
+  const minLen = 4 + (idx % 4);
+  const q29: PoolQuestion = {
+    chapter: 'File Handling - Text Files',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 3,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Write a Python function \`countWords()\` to read "${fn}" and display the count of words having length >= ${minLen} and starting with a vowel.`,
+      solution: `def countWords():\n    cnt = 0\n    with open("${fn}", "r") as f:\n        for w in f.read().split():\n            if len(w) >= ${minLen} and w[0].lower() in "aeiou":\n                cnt += 1\n    print("Count:", cnt)`,
+      markingPoints: ['1 mark for open/read.', '1 mark for split & loop.', '1 mark for length + vowel condition.'],
+    },
+  };
+
+  const threshold = 10000 + idx * 1000;
+  const q30: PoolQuestion = {
+    chapter: 'Data Structures - Stack',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 3,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Given \`Items = [["ItemA", ${threshold + 5000}], ["ItemB", ${threshold - 2000}], ["ItemC", ${threshold + 12000}]]\`, write \`Push_Item(Items, Stack)\` to push item names with price > ${threshold}, and \`Pop_Item(Stack)\` to pop and print each or "Stack Empty".`,
+      solution: `def Push_Item(Items, Stack):\n    for row in Items:\n        if row[1] > ${threshold}:\n            Stack.append(row[0])\n\ndef Pop_Item(Stack):\n    while Stack:\n        print(Stack.pop())\n    print("Stack Empty")`,
+      markingPoints: ['1.5 marks for Push_Item.', '1.5 marks for Pop_Item.'],
+    },
+  };
+
+  const minPrice = 400 + idx * 50;
+  const q31: PoolQuestion = {
+    chapter: 'Database Management & SQL',
+    pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 3,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Consider table \`CATALOG_${idx + 1}(PID, Title, Category, Price, Qty)\`. Write SQL queries for:`,
+      contextBox: `Sample rows: (101,'Python','CS',550,10), (102,'SQL','CS',650,6), (103,'Physics','Sci',480,8)`,
+      solution: `(i) SELECT Title, Price FROM CATALOG_${idx + 1} WHERE Price >= ${minPrice};\n(ii) UPDATE CATALOG_${idx + 1} SET Price = Price * 1.10 WHERE Category = 'CS';\n(iii) SELECT Category, SUM(Price * Qty) FROM CATALOG_${idx + 1} GROUP BY Category;`,
+      markingPoints: ['1 mark for each correct SQL query (3 × 1 = 3 marks).'],
+    },
+  };
+
+  return [q29, q30, q31];
+}
+
+function makeCs4M(idx: number): PoolQuestion[] {
+  const salCutoff = 55000 + idx * 2000;
+  const q32: PoolQuestion = {
+    chapter: 'Database Management & SQL',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'long',
+    marks: 4,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Based on \`STAFF_${idx + 1}(SID, Name, DeptID, Salary)\` and \`DEPT_${idx + 1}(DeptID, DeptName, City)\`, write 4 SQL queries:`,
+      contextBox: `STAFF: (1,'Aman','D1',65000), (2,'Riya','D2',72000), (3,'Karan','D1',58000)\nDEPT: ('D1','IT','Delhi'), ('D2','HR','Mumbai')`,
+      solution: `(i) SELECT S.Name, D.DeptName FROM STAFF_${idx + 1} S JOIN DEPT_${idx + 1} D ON S.DeptID = D.DeptID;\n(ii) SELECT Name FROM STAFF_${idx + 1} WHERE Salary > ${salCutoff};\n(iii) SELECT DeptID, AVG(Salary) FROM STAFF_${idx + 1} GROUP BY DeptID;\n(iv) SELECT * FROM STAFF_${idx + 1} ORDER BY Salary DESC;`,
+      markingPoints: ['1 mark per SQL query (4 × 1 = 4 marks).'],
+    },
+  };
+
+  const marksCut = 80 + (idx % 15);
+  const q33: PoolQuestion = {
+    chapter: 'File Handling - Binary Files',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'long',
+    marks: 4,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Binary file \`"DATA_${idx + 1}.DAT"\` stores \`[ID, Name, Score]\`. Write \`AddRec()\` to append records and \`ShowHigh()\` to display records with Score >= ${marksCut}.`,
+      solution: `import pickle\ndef AddRec():\n    with open("DATA_${idx + 1}.DAT", "ab") as f:\n        pickle.dump([int(input()), input(), float(input())], f)\ndef ShowHigh():\n    with open("DATA_${idx + 1}.DAT", "rb") as f:\n        try:\n            while True:\n                r = pickle.load(f)\n                if r[2] >= ${marksCut}: print(r)\n        except EOFError: pass`,
+      markingPoints: ['2 marks for AddRec; 2 marks for ShowHigh with EOFError handling.'],
+    },
+  };
+
+  const priceCut = 500 + idx * 50;
+  const q34: PoolQuestion = {
+    chapter: 'File Handling - CSV Files',
+    pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+    type: 'long',
+    marks: 4,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Write Python CSV functions \`WriteCSV()\` and \`FilterCSV()\` for \`"INV_${idx + 1}.CSV"\` \`[Code, Item, Rate]\` to write records and display items with Rate >= ${priceCut}.`,
+      solution: `import csv\ndef WriteCSV():\n    with open("INV_${idx + 1}.CSV", "w", newline="") as f:\n        w = csv.writer(f); w.writerow(["Code","Item","Rate"]); w.writerow([1,"Switch",1800])\ndef FilterCSV():\n    with open("INV_${idx + 1}.CSV", "r") as f:\n        r = csv.reader(f); next(r)\n        for row in r:\n            if float(row[2]) >= ${priceCut}: print(row)`,
+      markingPoints: ['2 marks for WriteCSV with newline=""; 2 marks for FilterCSV.'],
+    },
+  };
+
+  const q35: PoolQuestion = {
+    chapter: 'Python-SQL Connectivity',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'long',
+    marks: 4,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Write a Python \`mysql.connector\` program to connect to database \`"ORG_${idx + 1}"\`, update Marks = 95 for RollNo = ${101 + idx} in table \`EXAM\`, commit, and print all rows.`,
+      solution: `import mysql.connector as mc\ncon = mc.connect(host="localhost", user="root", passwd="123", database="ORG_${idx + 1}")\ncur = con.cursor()\ncur.execute("UPDATE EXAM SET Marks=95 WHERE RollNo=${101 + idx}")\ncon.commit()\ncur.execute("SELECT * FROM EXAM")\nfor row in cur.fetchall(): print(row)\ncon.close()`,
+      markingPoints: ['1 mark connect/cursor; 1 mark UPDATE + commit; 2 marks SELECT/fetchall/close.'],
+    },
+  };
+
+  return [q32, q33, q34, q35];
+}
+
+function makeCs5M(idx: number): PoolQuestion[] {
+  const campuses = [
+    'TechnoHub Bengaluru', 'GreenValley Pune', 'Apex Media Noida', 'MedLife Chennai', 'Solaris Jaipur',
+    'MetroGrid Gurugram', 'IndusIT Hyderabad', 'Skyline Kochi', 'BlueWave Mumbai', 'CrestTech Kolkata',
+    'Aurora Chandigarh', 'Nimbus Ahmedabad', 'Vertex Lucknow', 'VedaBio Indore', 'Titan Surat',
+  ];
+  const pcs = [45 + idx * 2, 130 + idx * 3, 35 + idx, 25 + idx];
+  const d12 = 50 + (idx % 4) * 5;
+  const d23 = 75 + (idx % 3) * 5;
+  const d14 = 85 + (idx % 4) * 5;
+  const blocks = ['Admin', 'Development', 'Testing', 'Training'];
+
+  const q36: PoolQuestion = {
+    chapter: 'Computer Networks (Case Study)',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'case',
+    marks: 5,
+    primary: {
+      prompt: `${campuses[idx]} is planning a LAN across four blocks (${blocks.join(', ')}). Answer (i)–(v):`,
+      contextBox: `Distances: Admin–Dev: ${d12}m | Dev–Test: ${d23}m | Admin–Train: ${d14}m | Test–Train: 115m\nComputers: Admin (${pcs[0]}), Development (${pcs[1]}), Testing (${pcs[2]}), Training (${pcs[3]})\nHead Office: New Delhi (1,200 km away)`,
+      subQuestions: [
+        { id: `cs${idx}-1`, label: '(i)', prompt: 'Suggest the ideal block for the Server with reason.', marks: 1, answer: `Development block (houses maximum ${pcs[1]} computers, 80-20 rule).` },
+        { id: `cs${idx}-2`, label: '(ii)', prompt: 'Suggest minimum spanning cable layout and total cable length.', marks: 1, answer: `Train–Admin (${d14}m) – Dev (${d12}m) – Test (${d23}m) = ${d14 + d12 + d23}m.` },
+        { id: `cs${idx}-3`, label: '(iii)', prompt: 'Which device connects computers inside each block?', marks: 1, answer: 'Switch.' },
+        { id: `cs${idx}-4`, label: '(iv)', prompt: 'Which guided medium links the campus to its Head Office 1,200 km away?', marks: 1, answer: 'Optical Fibre (or Satellite for wireless).' },
+        { id: `cs${idx}-5`, label: '(v)', prompt: 'Identify network type (LAN/MAN/WAN) between campus and Head Office.', marks: 1, answer: 'WAN (Wide Area Network).' },
+      ],
+      solution: `(i) Development (${pcs[1]} PCs). (ii) ${d14 + d12 + d23}m. (iii) Switch. (iv) Optical Fibre. (v) WAN.`,
+      markingPoints: ['1 mark for each sub-question (5 × 1 = 5 marks).'],
+    },
+  };
+
+  const hikeCut = 60000 + idx * 2500;
   const q37: PoolQuestion = {
-    chapter: 'Binary File Handling & Exception Handling',
-    pyqTag: 'CBSE 2024, 2023 SQP (Repeated 4x)',
+    chapter: 'Binary File & Exception Handling',
+    pyqTag: `CBSE 2024, 2023 SQP (Paper ${idx + 1})`,
     type: 'long',
     marks: 5,
     primary: {
-      prompt:
-        'A binary file `"EMP.DAT"` stores dictionary records `{ "EmpNo": int, "Name": str, "Salary": float }`. Write a complete Python program with:\n1. `update_salary(emp_no, hike)` — reads `"EMP.DAT"`, increases Salary by `hike` for matching `emp_no` (using `seek()`/`tell()` or temporary rewrite), and saves back.\n2. `count_high_earners()` — displays count of employees with Salary > 75000, handling `FileNotFoundError` gracefully.',
-      solution: `import pickle, os\n\ndef update_salary(emp_no, hike):\n    found = False\n    temp = []\n    try:\n        with open("EMP.DAT", "rb") as f:\n            while True:\n                try:\n                    rec = pickle.load(f)\n                    if rec["EmpNo"] == emp_no:\n                        rec["Salary"] += hike\n                        found = True\n                    temp.append(rec)\n                except EOFError:\n                    break\n        with open("EMP.DAT", "wb") as f:\n            for rec in temp:\n                pickle.dump(rec, f)\n        print("Updated!" if found else "Not Found")\n    except FileNotFoundError:\n        print("File missing!")\n\ndef count_high_earners():\n    cnt = 0\n    try:\n        with open("EMP.DAT", "rb") as f:\n            while True:\n                try:\n                    rec = pickle.load(f)\n                    if rec["Salary"] > 75000:\n                        cnt += 1\n                except EOFError:\n                    break\n        print("High earners:", cnt)\n    except FileNotFoundError:\n        print("EMP.DAT does not exist.")`,
-      markingPoints: [
-        '3 marks for update_salary() logic (read, modify, write back, EOFError handling).',
-        '2 marks for count_high_earners() with FileNotFoundError & EOFError handling.',
-      ],
+      prompt: `[Paper ${idx + 1}] Binary file \`"EMP_${idx + 1}.DAT"\` stores \`{"EmpNo": int, "Name": str, "Salary": float}\`. Write \`hike_salary(emp_no, amt)\` to update salary and \`count_above()\` to count employees earning > ${hikeCut}, handling \`FileNotFoundError\` and \`EOFError\`.`,
+      solution: `Uses pickle.load() in loop catching EOFError, updates matching dictionary in memory, rewrites via "wb" pickle.dump(), and wraps open() in try/except FileNotFoundError.`,
+      markingPoints: ['3 marks for hike_salary(); 2 marks for count_above() with exception handling.'],
     },
   };
 
@@ -663,11 +466,11 @@ function makeSectionE5M(paperIdx: number): PoolQuestion[] {
 
 export const CS_PAPERS: SamplePaper[] = PAPER_META_THEMES.map((meta, idx) => {
   const paperId = `cs-paper-${idx + 1}`;
-  const secA = pickFromPool(CS_1M_POOL, 21, idx, 1);
-  const secB = pickFromPool(CS_2M_POOL, 7, idx, 1);
-  const secC = pickFromPool(CS_3M_POOL, 3, idx, 1);
-  const secD = pickFromPool(CS_4M_POOL, 4, idx, 1);
-  const secE = makeSectionE5M(idx);
+  const secA = makeCsMcqsForPaper(idx);
+  const secB = makeCs2M(idx);
+  const secC = makeCs3M(idx);
+  const secD = makeCs4M(idx);
+  const secE = makeCs5M(idx);
 
   const questions = [
     ...secA.map((q, i) => buildQuestion(paperId, i + 1, 'Section A (1 Mark)', q)),

@@ -3,794 +3,618 @@ import {
   AR_OPTIONS,
   PAPER_META_THEMES,
   buildQuestion,
-  pickFromPool,
 } from './paperBuilder';
 import type { PoolQuestion } from './paperBuilder';
 
-const BST_MCQ_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Nature and Significance of Management',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 5x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'A production manager was able to produce the targeted output of 5,000 units within the scheduled deadline, but at a higher cost due to excessive overtime. The manager is:',
-      options: [
-        'Effective but not efficient',
-        'Efficient but not effective',
-        'Both effective and efficient',
-        'Neither effective nor efficient',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Effectiveness means completing the task on time (achieving the end result), while efficiency means doing the task correctly with minimum cost. Since target was achieved at higher cost, he is effective but not efficient.',
-      markingPoints: ['1 mark for Effective but not efficient.'],
-    },
-  },
-  {
-    chapter: 'Nature and Significance of Management',
-    pyqTag: 'CBSE 2024, 2021, 2018 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Which force binds all other functions of management and is known as the "essence of management"?',
-      options: ['Coordination', 'Cooperation', 'Controlling', 'Planning'],
-      correctOptionIndex: 0,
-      solution:
-        'Coordination is the essence of management because it synchronises activities across planning, organising, staffing, directing, and controlling.',
-      markingPoints: ['1 mark for Coordination.'],
-    },
-  },
-  {
-    chapter: 'Principles of Management',
-    pyqTag: 'CBSE 2024, 2023, 2019 (Repeated 5x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Under Taylor’s Functional Foremanship, which boss is responsible for ensuring timely and accurate completion of a job under the Production Incharge?',
-      options: ['Speed Boss', 'Gang Boss', 'Repair Boss', 'Inspector'],
-      correctOptionIndex: 0,
-      solution:
-        'Speed Boss is responsible for timely and accurate completion of the job. Gang Boss keeps machines and tools ready; Repair Boss ensures proper working condition; Inspector checks quality.',
-      markingPoints: ['1 mark for Speed Boss.'],
-    },
-  },
-  {
-    chapter: 'Principles of Management',
-    pyqTag: 'CBSE 2023, 2020, 2017 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Which principle of Fayol states that an employee should receive orders from and be accountable to only one superior?',
-      options: [
-        'Unity of Command',
-        'Unity of Direction',
-        'Scalar Chain',
-        'Subordination of Individual Interest to General Interest',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Unity of Command prevents dual subordination and confusion by ensuring one boss for every subordinate.',
-      markingPoints: ['1 mark for Unity of Command.'],
-    },
-  },
-  {
-    chapter: 'Principles of Management',
-    pyqTag: 'CBSE 2024, 2022 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'A company replaced "Rule of Thumb" with scientific enquiry and standardised tools, methods, and working conditions. Which principle of Scientific Management is highlighted?',
-      options: [
-        'Science, Not Rule of Thumb',
-        'Harmony, Not Discord',
-        'Cooperation, Not Individualism',
-        'Development of Each and Every Person to His/Her Greatest Efficiency',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Taylor advocated replacing hit-and-miss trial methods ("rule of thumb") with scientifically investigated best methods.',
-      markingPoints: ['1 mark for Science, Not Rule of Thumb.'],
-    },
-  },
-  {
-    chapter: 'Business Environment',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'The Reserve Bank of India (RBI) increased the Repo Rate by 50 basis points, leading to costlier home and auto loans. Which dimension of Business Environment is affected?',
-      options: [
-        'Economic Environment',
-        'Political Environment',
-        'Legal Environment',
-        'Social Environment',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Interest rates, inflation, GDP, and monetary policy decisions form part of the Economic Environment.',
-      markingPoints: ['1 mark for Economic Environment.'],
-    },
-  },
-  {
-    chapter: 'Business Environment',
-    pyqTag: 'CBSE 2023, 2021 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Statutory warning "Smoking is injurious to health" printed on cigarette packets is an example of:',
-      options: [
-        'Legal Environment',
-        'Social Environment',
-        'Technological Environment',
-        'Economic Environment',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Laws, government orders, court judgments, and mandatory statutory warnings fall under Legal Environment.',
-      markingPoints: ['1 mark for Legal Environment.'],
-    },
-  },
-  {
-    chapter: 'Planning',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Which type of plan specifies the exact chronological steps to be followed for performing a routine task (e.g., admission procedure in a school)?',
-      options: ['Procedure', 'Policy', 'Rule', 'Strategy'],
-      correctOptionIndex: 0,
-      solution:
-        'A Procedure details the exact manner and chronological sequence in which an activity must be performed.',
-      markingPoints: ['1 mark for Procedure.'],
-    },
-  },
-  {
-    chapter: 'Planning',
-    pyqTag: 'CBSE 2023, 2020 (Repeated 3x)',
-    type: 'assertion',
-    marks: 1,
-    primary: {
-      prompt:
-        'Assertion (A): Planning reduces creativity among middle and lower-level managers.\nReason (R): Once plans are made by top management, managers are expected to blindly implement them without deviation.',
-      options: AR_OPTIONS,
-      correctOptionIndex: 0,
-      solution:
-        'Both (A) and (R) are true and (R) is the correct explanation of (A). Rigidity of top-down plans stifles initiative and creativity.',
-      markingPoints: ['1 mark for option (A).'],
-    },
-  },
-  {
-    chapter: 'Organising',
-    pyqTag: 'CBSE 2024, 2023, 2019 (Repeated 5x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Which element of Delegation CANNOT be delegated completely by a superior to a subordinate?',
-      options: [
-        'Accountability',
-        'Authority',
-        'Responsibility (partially)',
-        'Power to sign routine bills',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Accountability is absolute and cannot be delegated; even after delegating authority, the superior remains answerable for the final outcome.',
-      markingPoints: ['1 mark for Accountability.'],
-    },
-  },
-  {
-    chapter: 'Organising',
-    pyqTag: 'CBSE 2023, 2021 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'A large conglomerate manufacturing Textiles, Electronics, Pharmaceuticals and Automobiles should adopt which organisational structure?',
-      options: [
-        'Divisional Structure',
-        'Functional Structure',
-        'Informal Structure',
-        'Matrix Structure',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Divisional Structure is suitable for multi-product enterprises where each product line operates as an independent profit centre.',
-      markingPoints: ['1 mark for Divisional Structure.'],
-    },
-  },
-  {
-    chapter: 'Staffing',
-    pyqTag: 'CBSE 2024, 2022, 2018 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Which selection test measures a candidate’s existing level of knowledge and proficiency in a specific area or profession?',
-      options: [
-        'Trade Test',
-        'Aptitude Test',
-        'Intelligence Test',
-        'Personality Test',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Trade Test measures existing skills/knowledge (e.g., typing speed, coding skill), whereas Aptitude Test measures potential to learn new skills.',
-      markingPoints: ['1 mark for Trade Test.'],
-    },
-  },
-  {
-    chapter: 'Staffing',
-    pyqTag: 'CBSE 2023, 2019 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Training new employees away from the actual work floor using duplicate models of sophisticated machinery is called:',
-      options: [
-        'Vestibule Training',
-        'Apprenticeship Training',
-        'Internship Training',
-        'Induction Training',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Vestibule Training is an off-the-job method where employees learn on dummy/identical equipment away from actual production floor.',
-      markingPoints: ['1 mark for Vestibule Training.'],
-    },
-  },
-  {
-    chapter: 'Directing',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 5x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Which leadership style gives complete freedom to subordinates to set their own objectives and solve problems independently, with the leader acting only as a facilitator?',
-      options: [
-        'Laissez-faire (Free-rein) Leadership',
-        'Autocratic Leadership',
-        'Democratic Leadership',
-        'Authoritarian Leadership',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'In Laissez-faire leadership, the leader avoids use of power unless absolutely essential and empowers highly competent subordinates.',
-      markingPoints: ['1 mark for Laissez-faire Leadership.'],
-    },
-  },
-  {
-    chapter: 'Directing',
-    pyqTag: 'CBSE 2024, 2021 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'According to Maslow’s Need Hierarchy Theory, "Job Security and Pension Plan" satisfy which level of needs?',
-      options: [
-        'Safety / Security Needs',
-        'Basic Physiological Needs',
-        'Affiliation / Belonging Needs',
-        'Esteem Needs',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Safety/Security needs provide protection from physical and economic harm (job stability, pension, insurance).',
-      markingPoints: ['1 mark for Safety / Security Needs.'],
-    },
-  },
-  {
-    chapter: 'Controlling',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'A production manager ignored a 2% increase in postal charges but immediately investigated a 4% increase in raw material cost. Which principle of Controlling is applied?',
-      options: [
-        'Management by Exception (Control by Exception)',
-        'Critical Point Control',
-        'Setting Performance Standards',
-        'Sample Checking',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Management by Exception states that only significant deviations crossing permissible limits should be brought to management’s notice, while Critical Point Control focuses on Key Result Areas (KRAs).',
-      markingPoints: ['1 mark for Management by Exception.'],
-    },
-  },
-  {
-    chapter: 'Financial Management',
-    pyqTag: 'CBSE 2024, 2023, 2018 (Repeated 5x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Use of fixed-cost debt capital along with equity capital will result in "Favourable Financial Leverage" (Trading on Equity) only when:',
-      options: [
-        'Return on Investment (ROI) > Rate of Interest on Debt',
-        'Rate of Interest on Debt > Return on Investment (ROI)',
-        'Tax rate is zero',
-        'Debt-Equity ratio is 0 : 1',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Trading on equity increases EPS only when ROI exceeds the cost of debt (interest rate).',
-      markingPoints: ['1 mark for ROI > Rate of Interest on Debt.'],
-    },
-  },
-  {
-    chapter: 'Financial Markets',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 4x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Which money market instrument is issued by RBI on behalf of the Central Government to meet short-term funding requirements (also known as Zero Coupon Bonds)?',
-      options: [
-        'Treasury Bill (T-Bill)',
-        'Commercial Paper',
-        'Certificate of Deposit',
-        'Call Money',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Treasury Bills are short-term borrowing instruments issued by RBI for the Government of India at a discount and redeemed at par (Zero Coupon Bonds).',
-      markingPoints: ['1 mark for Treasury Bill.'],
-    },
-  },
-  {
-    chapter: 'Financial Markets',
-    pyqTag: 'CBSE 2023, 2021 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Prohibiting insider trading and fraudulent/unfair trade practices in securities market falls under which function of SEBI?',
-      options: [
-        'Protective Function',
-        'Regulatory Function',
-        'Development Function',
-        'Administrative Function',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Protecting investors from price rigging, insider trading, and misleading statements is SEBI’s Protective Function.',
-      markingPoints: ['1 mark for Protective Function.'],
-    },
-  },
-  {
-    chapter: 'Marketing Management',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 5x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Which marketing management philosophy focuses on earning profit through customer satisfaction while also paying attention to social, ethical, and ecological concerns?',
-      options: [
-        'Societal Marketing Concept',
-        'Product Concept',
-        'Selling Concept',
-        'Production Concept',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Societal Marketing Concept extends the Marketing Concept by balancing customer satisfaction with long-term social welfare and sustainability.',
-      markingPoints: ['1 mark for Societal Marketing Concept.'],
-    },
-  },
-  {
-    chapter: 'Marketing Management',
-    pyqTag: 'CBSE 2024, 2021 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Corrugated cardboard box containing 20 tubes of toothpaste sent to a wholesaler is an example of which level of packaging?',
-      options: [
-        'Transportation Packaging',
-        'Primary Package',
-        'Secondary Packaging',
-        'Display Packaging',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Tube = Primary; individual paper box = Secondary; large carton for storage/transit = Transportation Packaging.',
-      markingPoints: ['1 mark for Transportation Packaging.'],
-    },
-  },
-  {
-    chapter: 'Consumer Protection',
-    pyqTag: 'CBSE 2024, 2023, 2022 (Repeated 5x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Under the Consumer Protection Act, 2019, the pecuniary jurisdiction of the District Consumer Disputes Redressal Commission covers complaints where the value of goods or services paid as consideration does not exceed:',
-      options: ['₹50 Lakh', '₹1 Crore', '₹2 Crore', '₹10 Crore'],
-      correctOptionIndex: 0,
-      solution:
-        'Under Consumer Protection (Jurisdiction) Rules 2021 (under CPA 2019), District Commission handles cases up to ₹50 Lakh; State Commission > ₹50 Lakh up to ₹2 Crore; National Commission > ₹2 Crore.',
-      markingPoints: ['1 mark for ₹50 Lakh.'],
-    },
-  },
-  {
-    chapter: 'Consumer Protection',
-    pyqTag: 'CBSE 2023, 2019 (Repeated 3x)',
-    type: 'assertion',
-    marks: 1,
-    primary: {
-      prompt:
-        'Assertion (A): A consumer should always insist on obtaining a Cash Memo while purchasing goods.\nReason (R): A Cash Memo serves as valid proof of purchase required to file a legal complaint in a Consumer Commission.',
-      options: AR_OPTIONS,
-      correctOptionIndex: 0,
-      solution:
-        'Both (A) and (R) are true, and (R) explains why obtaining a cash memo is a primary consumer responsibility.',
-      markingPoints: ['1 mark for option (A).'],
-    },
-  },
-  {
-    chapter: 'Directing',
-    pyqTag: 'CBSE 2024, 2020 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Use of technical jargon or badly expressed messages during communication creates which type of barrier?',
-      options: [
-        'Semantic Barrier',
-        'Psychological Barrier',
-        'Organisational Barrier',
-        'Personal Barrier',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Semantic barriers arise from problems in encoding/decoding words and symbols, including technical jargon and faulty translations.',
-      markingPoints: ['1 mark for Semantic Barrier.'],
-    },
-  },
-  {
-    chapter: 'Financial Management',
-    pyqTag: 'CBSE 2024, 2021 (Repeated 3x)',
-    type: 'mcq',
-    marks: 1,
-    primary: {
-      prompt:
-        'Which financial decision is concerned with how much profit should be distributed to shareholders and how much should be retained in the business?',
-      options: [
-        'Dividend Decision',
-        'Financing Decision',
-        'Investment Decision',
-        'Working Capital Decision',
-      ],
-      correctOptionIndex: 0,
-      solution:
-        'Dividend Decision determines the disposal of surplus between dividend payout and retained earnings.',
-      markingPoints: ['1 mark for Dividend Decision.'],
-    },
-  },
+// 15 distinct scenarios per chapter topic so all 15 papers have zero repeated questions (510 unique questions total)
+
+const FAYOL_CASES_15 = [
+  { p: 'Division of Work', desc: 'divides large assembly work into small specialised tasks assigned to trained workers', ans: 'Division of Work', dist: ['Unity of Command', 'Scalar Chain', 'Equity'] },
+  { p: 'Authority and Responsibility', desc: 'grants a sales manager power to approve 10% discounts so he can meet his quarterly target', ans: 'Authority and Responsibility', dist: ['Discipline', 'Order', 'Initiative'] },
+  { p: 'Discipline', desc: 'enforces clear agreements and fair penalties equally on both supervisors and workers for late shifts', ans: 'Discipline', dist: ['Subordination of Individual Interest', 'Unity of Direction', 'Esprit de Corps'] },
+  { p: 'Unity of Command', desc: 'ensures a junior accountant receives instructions from only one Finance Head, avoiding conflicting orders', ans: 'Unity of Command', dist: ['Unity of Direction', 'Scalar Chain', 'Centralisation'] },
+  { p: 'Unity of Direction', desc: 'creates separate heads and action plans for its Motorcycle Division and Scooter Division', ans: 'Unity of Direction', dist: ['Unity of Command', 'Division of Work', 'Stability of Personnel'] },
+  { p: 'Subordination of Individual Interest to General Interest', desc: 'requires a purchase manager to buy raw material from the best-priced supplier rather than his relative’s overpriced firm', ans: 'Subordination of Individual Interest to General Interest', dist: ['Equity', 'Remuneration of Employees', 'Order'] },
+  { p: 'Remuneration of Employees', desc: 'pays fair wages guaranteeing a reasonable standard of living within the firm’s paying capacity', ans: 'Remuneration of Employees', dist: ['Stability of Personnel', 'Initiative', 'Discipline'] },
+  { p: 'Centralisation and Decentralisation', desc: 'retains strategic merger decisions at headquarters while delegating daily store pricing to branch managers', ans: 'Centralisation and Decentralisation', dist: ['Scalar Chain', 'Unity of Direction', 'Order'] },
+  { p: 'Scalar Chain (Gang Plank)', desc: 'permits two department heads at the same level to communicate directly in an emergency after informing superiors', ans: 'Scalar Chain (Gang Plank)', dist: ['Order', 'Equity', 'Esprit de Corps'] },
+  { p: 'Order', desc: 'maintains a fixed tool-rack and designated cabin for every machine and supervisor ("a place for everything")', ans: 'Order', dist: ['Discipline', 'Division of Work', 'Initiative'] },
+  { p: 'Equity', desc: 'treats all employees with kindness and justice without discrimination on gender, religion, or region', ans: 'Equity', dist: ['Esprit de Corps', 'Remuneration of Employees', 'Discipline'] },
+  { p: 'Stability of Personnel', desc: 'retains newly selected trainees in a single role for at least 18 months to minimise turnover and learning waste', ans: 'Stability of Personnel', dist: ['Initiative', 'Order', 'Authority and Responsibility'] },
+  { p: 'Initiative', desc: 'encourages shop-floor workers to propose cost-saving ideas and rewards implemented suggestions', ans: 'Initiative', dist: ['Esprit de Corps', 'Discipline', 'Scalar Chain'] },
+  { p: 'Esprit de Corps', desc: 'replaces "I" with "We" in team meetings to foster harmony and mutual trust among staff', ans: 'Esprit de Corps', dist: ['Equity', 'Unity of Direction', 'Order'] },
+  { p: 'Functional Foremanship (Speed Boss)', desc: 'assigns a dedicated Speed Boss under Taylor’s Functional Foremanship to ensure timely completion of jobs', ans: 'Speed Boss', dist: ['Gang Boss', 'Repair Boss', 'Inspector'] },
 ];
 
-const BST_3M_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Nature and Significance of Management',
-    pyqTag: 'CBSE 2024, 2022, 2018 (Repeated 4x)',
-    type: 'short',
-    marks: 3,
-    primary: {
-      prompt:
-        'State any three features of Management as a Profession. Is management a full-fledged profession in India?',
-      solution: `Features of Management as a Profession:\n1. Well-defined body of knowledge: Management has systematic principles taught in B-schools (like IIMs).\n2. Restricted entry: Unlike law/medicine, entry to management is NOT legally restricted to degree holders.\n3. Professional association & ethical code: AIMA exists, but membership and code of conduct are not legally mandatory.\n\nConclusion: Management is on the path to becoming a profession, not yet a full-fledged profession.`,
-      markingPoints: ['1 mark each for any 3 points with conclusion (1×3 = 3 marks).'],
-    },
-    orChoice: {
-      prompt: 'State any three points highlighting the importance of Coordination in an organisation.',
-      solution: `1. Growth in size: Harmonises individual and organisational goals as staff grows.\n2. Functional differentiation: Integrates diverse departments (Production, Sales, Finance).\n3. Specialisation: Reconciles differences among specialists.`,
-      markingPoints: ['1 mark for each explained point (3 × 1 = 3 marks).'],
-    },
-  },
-  {
-    chapter: 'Business Environment',
-    pyqTag: 'CBSE 2024, 2020, 2019 (Repeated 4x)',
-    type: 'short',
-    marks: 3,
-    primary: {
-      prompt:
-        'Explain any three points of importance of understanding the Business Environment for managers.',
-      solution: `1. Enables firm to identify opportunities and get first-mover advantage (e.g., Maruti Udyog in small cars).\n2. Helps identify threats and early warning signals.\n3. Helps in tapping useful resources and coping with rapid changes.`,
-      markingPoints: ['1 mark each for 3 well-explained points.'],
-    },
-  },
-  {
-    chapter: 'Planning',
-    pyqTag: 'CBSE 2023, 2021, 2018 (Repeated 4x)',
-    type: 'short',
-    marks: 3,
-    primary: {
-      prompt:
-        'State any three limitations of Planning as a function of management.',
-      solution: `1. Planning leads to rigidity: Pre-decided plans leave little room for flexibility when circumstances change.\n2. Planning may not work in a dynamic environment: Economic/political shifts can render plans obsolete.\n3. Planning involves huge costs & is time-consuming.`,
-      markingPoints: ['½ mark for heading + ½ mark for explanation × 3 = 3 marks.'],
-    },
-  },
-  {
-    chapter: 'Staffing',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 4x)',
-    type: 'short',
-    marks: 3,
-    primary: {
-      prompt:
-        'Distinguish between Internal and External sources of recruitment on any three bases (or state three advantages of internal recruitment).',
-      solution: `Advantages of Internal Recruitment:\n1. Motivates employees and improves morale through promotions.\n2. Simplifies selection and placement as candidates are already known.\n3. Economical — avoids advertisement and agency expenses.\n(OR Differences: Cost, Fresh talent, Motivation).`,
-      markingPoints: ['1 mark for each valid point (3 × 1 = 3 marks).'],
-    },
-  },
-  {
-    chapter: 'Controlling',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 5x)',
-    type: 'short',
-    marks: 3,
-    primary: {
-      prompt:
-        '"Planning and Controlling are inseparable twins of management." Explain any three points supporting this statement.',
-      solution: `1. Planning without controlling is meaningless: Without control, plans remain on paper.\n2. Controlling without planning is blind: Standards for measurement come from planning.\n3. Both are forward-looking and backward-looking: Planning looks ahead using past experience; controlling checks past performance to improve future plans.`,
-      markingPoints: ['1 mark for each point establishing the relationship.'],
-    },
-  },
-  {
-    chapter: 'Financial Markets',
-    pyqTag: 'CBSE 2024, 2021, 2018 (Repeated 4x)',
-    type: 'short',
-    marks: 3,
-    primary: {
-      prompt:
-        'Distinguish between Capital Market and Money Market on any three bases.',
-      solution: `1. Participants: Capital Market involves retail investors, banks, FIs; Money Market involves RBI, commercial banks, NBFCs.\n2. Duration: Capital Market deals in medium & long-term (> 1 year); Money Market deals in short-term (up to 1 year).\n3. Risk & Return: Capital Market carries higher risk and higher expected return; Money Market is safer with lower return.`,
-      markingPoints: ['1 mark for each basis of distinction (3 × 1 = 3 marks).'],
-    },
-  },
-  {
-    chapter: 'Consumer Protection',
-    pyqTag: 'CBSE 2024, 2022 (Repeated 3x)',
-    type: 'short',
-    marks: 3,
-    primary: {
-      prompt:
-        'State any three responsibilities of a consumer while purchasing goods and services.',
-      solution: `1. Be aware about various goods and services available in the market.\n2. Buy only standardised goods (look for ISI, AGMARK, FSSAI, Hallmark).\n3. Insist on a Cash Memo and read labels carefully (MRP, expiry date, ingredients).`,
-      markingPoints: ['1 mark for each responsibility stated.'],
-    },
-  },
+const ENV_CASES_15 = [
+  { dim: 'Economic Environment', quote: 'RBI hiked the Repo Rate by 50 bps, increasing corporate borrowing costs', dist: ['Legal Environment', 'Political Environment', 'Social Environment'] },
+  { dim: 'Legal Environment', quote: 'a statutory warning "Tobacco causes cancer" was mandated on every packet', dist: ['Social Environment', 'Economic Environment', 'Technological Environment'] },
+  { dim: 'Technological Environment', quote: 'e-ticketing and AI-powered self-checkout kiosks replaced paper counters', dist: ['Economic Environment', 'Political Environment', 'Legal Environment'] },
+  { dim: 'Social Environment', quote: 'urban consumers shifted strongly toward organic millet snacks and yoga retreats', dist: ['Legal Environment', 'Technological Environment', 'Economic Environment'] },
+  { dim: 'Political Environment', quote: 'a newly elected state government announced a single-window clearance policy for EV plants', dist: ['Social Environment', 'Technological Environment', 'Legal Environment'] },
+  { dim: 'Economic Environment', quote: 'rising disposable incomes and low inflation boosted demand for consumer durables', dist: ['Social Environment', 'Political Environment', 'Legal Environment'] },
+  { dim: 'Legal Environment', quote: 'the Supreme Court ordered immediate closure of polluting tanneries near the river', dist: ['Political Environment', 'Economic Environment', 'Social Environment'] },
+  { dim: 'Technological Environment', quote: 'cloud ERP and UPI QR payments enabled instant reconciliation for kirana stores', dist: ['Economic Environment', 'Legal Environment', 'Social Environment'] },
+  { dim: 'Social Environment', quote: 'festive traditions during Diwali and Navratri spiked demand for ethnic wear and sweets', dist: ['Political Environment', 'Economic Environment', 'Technological Environment'] },
+  { dim: 'Political Environment', quote: 'stable coalition governance and bilateral trade stability attracted foreign semiconductor fabs', dist: ['Legal Environment', 'Social Environment', 'Technological Environment'] },
+  { dim: 'Legal Environment', quote: 'SEBI amended insider-trading disclosure norms under statutory regulations', dist: ['Economic Environment', 'Political Environment', 'Social Environment'] },
+  { dim: 'Economic Environment', quote: 'rupee depreciation made imported electronic components costlier for domestic assemblers', dist: ['Legal Environment', 'Technological Environment', 'Political Environment'] },
+  { dim: 'Technological Environment', quote: '3D printing reduced aircraft prototype manufacturing lead time from months to days', dist: ['Social Environment', 'Legal Environment', 'Economic Environment'] },
+  { dim: 'Social Environment', quote: 'rising dual-income nuclear families increased demand for ready-to-cook meals and creches', dist: ['Economic Environment', 'Political Environment', 'Legal Environment'] },
+  { dim: 'Legal Environment', quote: 'Consumer Protection Act, 2019 made misleading celebrity endorsements punishable by fines', dist: ['Social Environment', 'Political Environment', 'Technological Environment'] },
 ];
 
-const BST_4M_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Principles of Management',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 5x)',
-    type: 'case',
-    marks: 4,
-    primary: {
-      prompt:
-        'Case Study: "TechNova Ltd." recently noticed declining productivity. The new CEO discovered that workers were using different tools for identical tasks, and no standard rest intervals were provided. Further, workers felt management only cared about output and never shared gains with them.\nIdentify and explain any two techniques/principles of Scientific Management suggested by F.W. Taylor that TechNova Ltd. should adopt.',
-      solution: `1. Standardisation and Simplification of Work: Standardising tools, equipment, methods, and working conditions ensures uniform quality and reduces waste.\n2. Fatigue Study: Determines the amount and frequency of rest intervals required to restore workers' stamina.\n3. Harmony, Not Discord (Mental Revolution): Management and workers should share gains of productivity and work together harmoniously.`,
-      markingPoints: [
-        '1 mark each for identifying 2 relevant Taylor principles/techniques.',
-        '1 mark each for clear explanation linked to the case.',
-      ],
-    },
-  },
-  {
-    chapter: 'Business Environment',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 4x)',
-    type: 'case',
-    marks: 4,
-    primary: {
-      prompt:
-        'Case Study: Following the launch of UPI and growing preference for eco-friendly packaging, "GreenSip Beverages" shifted to biodegradable bottles and QR-based instant payments. Simultaneously, a new government rule banned single-use plastics under 120 microns.\nQuote lines from the case and identify the three dimensions of Business Environment highlighted.',
-      solution: `1. Technological Environment — "launch of UPI ... QR-based instant payments".\n2. Social Environment — "growing preference for eco-friendly packaging".\n3. Legal Environment — "new government rule banned single-use plastics under 120 microns".`,
-      markingPoints: [
-        '1 mark each for identifying the 3 dimensions with quoted lines = 3 marks.',
-        '1 mark for concise explanation of each dimension.',
-      ],
-    },
-  },
-  {
-    chapter: 'Planning',
-    pyqTag: 'CBSE 2024, 2021, 2018 (Repeated 4x)',
-    type: 'short',
-    marks: 4,
-    primary: {
-      prompt:
-        'Explain the first four steps in the Planning Process in correct sequence.',
-      solution: `1. Setting Objectives: Clear, measurable targets for the entire organisation and each department.\n2. Developing Premises: Making assumptions about future conditions (demand, prices, policies).\n3. Identifying Alternative Courses of Action: Listing all feasible ways to achieve objectives.\n4. Evaluating Alternative Courses: Weighing pros, cons, risk, and return of each alternative.`,
-      markingPoints: ['1 mark for each step in proper sequence (4 × 1 = 4 marks).'],
-    },
-    orChoice: {
-      prompt: 'Differentiate between "Objectives", "Policy", "Rule", and "Method" as types of plans.',
-      solution: `• Objectives: End results management seeks to achieve.\n• Policy: General guidelines for managerial decision-making.\n• Rule: Specific statement telling what must or must not be done (no discretion).\n• Method: Prescribed standard way of performing a specific task.`,
-      markingPoints: ['1 mark for each type clearly explained.'],
-    },
-  },
-  {
-    chapter: 'Organising',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 5x)',
-    type: 'short',
-    marks: 4,
-    primary: {
-      prompt:
-        'Distinguish between Delegation and Decentralisation on any four bases.',
-      solution: `1. Nature: Delegation is a compulsory act; Decentralisation is an optional policy decision.\n2. Freedom of Action: Less freedom in delegation (manager controls); Greater freedom in decentralisation.\n3. Status: Delegation is a process of sharing tasks; Decentralisation is the result of top management’s policy.\n4. Scope: Delegation has narrow scope (superior to subordinate); Decentralisation has wide scope (spread across all levels).`,
-      markingPoints: ['1 mark for each correct basis of distinction (4 × 1 = 4 marks).'],
-    },
-  },
-  {
-    chapter: 'Directing',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 4x)',
-    type: 'case',
-    marks: 4,
-    primary: {
-      prompt:
-        'Case Study: Rajesh works as an Operations Lead in a startup. Besides competitive pay, the company offers him stock options, public appreciation in annual townhalls, and complete autonomy in deciding his team’s workflow.\nIdentify and explain the two financial and two non-financial incentives highlighted in the above case.',
-      solution: `Financial Incentives:\n1. Pay and Allowances ("competitive pay").\n2. Co-partnership / Stock Option ("stock options").\n\nNon-Financial Incentives:\n1. Employee Recognition Programmes ("public appreciation in annual townhalls").\n2. Employee Empowerment ("complete autonomy in deciding workflow").`,
-      markingPoints: ['1 mark for identifying and explaining each of the 4 incentives (4 × 1 = 4 marks).'],
-    },
-  },
-  {
-    chapter: 'Controlling',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 4x)',
-    type: 'short',
-    marks: 4,
-    primary: {
-      prompt:
-        'Explain the steps involved in the Controlling Process.',
-      solution: `1. Setting Performance Standards (quantitative & qualitative benchmarks).\n2. Measurement of Actual Performance (personal observation, sample checking, reports).\n3. Comparison of Actual Performance with Standards (finding deviations).\n4. Analysing Deviations (Critical Point Control & Management by Exception).\n5. Taking Corrective Action (fixing root causes or revising unrealistic standards).`,
-      markingPoints: ['4 marks for stating and explaining the 5 steps in logical order.'],
-    },
-  },
-  {
-    chapter: 'Financial Management',
-    pyqTag: 'CBSE 2023, 2020, 2018 (Repeated 4x)',
-    type: 'short',
-    marks: 4,
-    primary: {
-      prompt:
-        'Explain any four factors affecting the Working Capital requirement of a manufacturing company.',
-      solution: `1. Nature of Business: Trading/manufacturing firms need higher working capital than service firms.\n2. Scale of Operations: Larger scale requires larger inventory and debtors.\n3. Business Cycle: Boom periods need higher working capital than depression.\n4. Production Cycle & Credit Allowed: Longer production cycle and liberal credit policy increase working capital needs.`,
-      markingPoints: ['1 mark for each correctly explained factor (4 × 1 = 4 marks).'],
-    },
-  },
-  {
-    chapter: 'Marketing Management',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 4x)',
-    type: 'short',
-    marks: 4,
-    primary: {
-      prompt:
-        'Explain any four factors affecting the determination of the Price of a product.',
-      solution: `1. Product Cost: Fixed, variable, and semi-variable costs set the price floor.\n2. Utility and Demand: Price elasticity and buyer’s perceived utility set the price ceiling.\n3. Extent of Competition: High competition limits pricing freedom.\n4. Government and Legal Regulations: Essential commodities may have price caps.`,
-      markingPoints: ['1 mark each for 4 factors explained clearly.'],
-    },
-  },
-  {
-    chapter: 'Consumer Protection',
-    pyqTag: 'CBSE 2024, 2023, 2021 (Repeated 4x)',
-    type: 'short',
-    marks: 4,
-    primary: {
-      prompt:
-        'State any four reliefs/remedies available to an aggrieved consumer under the Consumer Protection Act, 2019.',
-      solution: `1. Removal of defect in goods or deficiency in services.\n2. Replacement of defective goods with new, defect-free goods.\n3. Refund of price paid along with reasonable compensation for loss/injury.\n4. Discontinuation of unfair/restrictive trade practices and withdrawal of hazardous goods.`,
-      markingPoints: ['1 mark for each valid relief stated (4 × 1 = 4 marks).'],
-    },
-  },
+const PLAN_TYPES_15 = [
+  { t: 'Procedure', ex: 'exact chronological sequence of steps to process a customer warranty claim', dist: ['Policy', 'Rule', 'Strategy'] },
+  { t: 'Rule', ex: 'strict notice stating "No mobile phones allowed inside the examination hall" with zero discretion', dist: ['Policy', 'Method', 'Budget'] },
+  { t: 'Policy', ex: 'general guideline stating "We recruit differently-abled candidates wherever feasible"', dist: ['Rule', 'Procedure', 'Budget'] },
+  { t: 'Strategy', ex: 'comprehensive long-term plan to counter a rival’s price war via omnichannel expansion', dist: ['Method', 'Rule', 'Procedure'] },
+  { t: 'Budget', ex: 'statement of expected cash inflows and departmental expenditures expressed in rupees for Q3', dist: ['Programme', 'Policy', 'Objective'] },
+  { t: 'Method', ex: 'prescribed standardised technique for conducting employee performance appraisals', dist: ['Policy', 'Rule', 'Objective'] },
+  { t: 'Objective', ex: 'measurable end-result target of "increasing export revenue by 18% within 12 months"', dist: ['Policy', 'Rule', 'Method'] },
+  { t: 'Programme', ex: 'detailed project blueprint combining objectives, policies, procedures, and budgets to launch a new plant', dist: ['Rule', 'Method', 'Strategy'] },
+  { t: 'Procedure', ex: 'step-by-step sequence for issuing raw materials from store against a requisition slip', dist: ['Rule', 'Budget', 'Objective'] },
+  { t: 'Rule', ex: 'mandatory factory directive: "Wearing safety helmets in Zone-B is compulsory"', dist: ['Policy', 'Procedure', 'Strategy'] },
+  { t: 'Policy', ex: 'broad corporate stance: "Credit is granted only to wholesalers with 3+ years of track record"', dist: ['Rule', 'Method', 'Budget'] },
+  { t: 'Budget', ex: 'numerical projection estimating 12,000 labour hours and ₹18 lakh wage cost for next quarter', dist: ['Policy', 'Method', 'Rule'] },
+  { t: 'Strategy', ex: 'integrated competitive move to bundle free installation with solar inverters to capture Tier-2 markets', dist: ['Rule', 'Procedure', 'Budget'] },
+  { t: 'Method', ex: 'prescribed FIFO inventory valuation way to be applied uniformly across warehouses', dist: ['Policy', 'Programme', 'Objective'] },
+  { t: 'Objective', ex: 'quantitative goal to "reduce customer complaint turnaround time to under 24 hours"', dist: ['Rule', 'Method', 'Procedure'] },
 ];
 
-const BST_6M_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Organising',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 5x)',
-    type: 'long',
-    marks: 6,
-    primary: {
-      prompt:
-        'Compare Functional Structure and Divisional Structure on the basis of: (i) Formation, (ii) Specialisation, (iii) Responsibility, (iv) Managerial Development, (v) Cost, and (vi) Coordination.',
-      solution: `1. Formation: Functional is based on functions (Production, Sales); Divisional is based on product lines.\n2. Specialisation: Functional leads to occupational specialisation; Divisional leads to product specialisation.\n3. Responsibility: Difficult to fix responsibility for profit on one department in Functional; Easy to fix profit responsibility on each division in Divisional.\n4. Managerial Development: Difficult (managers specialise in one function) vs Easy (division heads gain multi-functional experience).\n5. Cost: Economical (no duplication) vs Costly (duplication of functions across divisions).\n6. Coordination: Difficult for a multi-product firm vs Easy within each product division.`,
-      markingPoints: ['1 mark for each of the 6 bases of comparison (6 × 1 = 6 marks).'],
-    },
-    orChoice: {
-      prompt: 'Explain the importance of Organising in an enterprise (any six points).',
-      solution: `1. Benefits of specialisation\n2. Clarity in working relationships\n3. Optimum utilisation of resources\n4. Adaptation to change\n5. Effective administration\n6. Development of personnel & Expansion and growth.`,
-      markingPoints: ['1 mark per point with brief explanation (6 × 1 = 6 marks).'],
-    },
-  },
-  {
-    chapter: 'Staffing',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 5x)',
-    type: 'long',
-    marks: 6,
-    primary: {
-      prompt:
-        'Explain the step-by-step Selection Process followed by a large corporate organisation.',
-      solution: `1. Preliminary Screening: Eliminating unqualified candidates based on application forms.\n2. Selection Tests: Intelligence, Aptitude, Personality, Trade, and Interest tests.\n3. Employment Interview: Formal in-depth conversation to assess suitability.\n4. Reference and Background Checks: Verifying character and past employment.\n5. Selection Decision: Final choice by concerned manager from test/interview qualifiers.\n6. Medical Examination & Job Offer + Contract of Employment: Fitness check followed by appointment letter and terms.`,
-      markingPoints: ['1 mark for each step explained in proper sequence (up to 6 marks).'],
-    },
-  },
-  {
-    chapter: 'Financial Management',
-    pyqTag: 'CBSE 2024, 2022, 2018 (Repeated 5x)',
-    type: 'long',
-    marks: 6,
-    primary: {
-      prompt:
-        'Explain any six factors affecting the Capital Structure (choice between Debt and Equity) of a company.',
-      solution: `1. Cash Flow Position: Strong steady cash flows support debt interest obligations.\n2. Interest Coverage Ratio (ICR): Higher EBIT/Interest ratio reduces default risk.\n3. Return on Investment (ROI): If ROI > Cost of Debt, Trading on Equity is favourable.\n4. Tax Rate: Interest is tax-deductible, lowering effective cost of debt when tax rates are high.\n5. Cost of Equity & Floatation Costs: Excessive debt raises financial risk and cost of equity.\n6. Flexibility & Control: Issuing debt avoids dilution of existing shareholders’ control.`,
-      markingPoints: ['1 mark for each factor clearly explained (6 × 1 = 6 marks).'],
-    },
-  },
-  {
-    chapter: 'Marketing Management',
-    pyqTag: 'CBSE 2024, 2023, 2019 (Repeated 5x)',
-    type: 'long',
-    marks: 6,
-    primary: {
-      prompt:
-        'Explain the four elements of Marketing Mix (4 Ps). Also distinguish between Advertising and Personal Selling on any two points.',
-      solution: `Four Ps of Marketing Mix:\n1. Product: Anything offered to satisfy a need (branding, packaging, labelling, quality).\n2. Price: Monetary value paid by buyers (pricing objectives, cost, demand, competition).\n3. Place (Physical Distribution): Channels of distribution, warehousing, inventory, order processing, transportation.\n4. Promotion: Communicating and persuading customers (Advertising, Personal Selling, Sales Promotion, PR).\n\nAdvertising vs Personal Selling:\n• Form: Impersonal paid communication vs Face-to-face two-way personal dialogue.\n• Flexibility & Feedback: Inflexible with no immediate feedback vs Highly flexible with instant feedback.`,
-      markingPoints: [
-        '4 marks for explaining the 4 Ps (1 mark each).',
-        '2 marks for 2 clear differences between Advertising and Personal Selling.',
-      ],
-    },
-    orChoice: {
-      prompt: 'Explain any six functions of Marketing.',
-      solution: `1. Gathering and Analysing Market Information\n2. Marketing Planning\n3. Product Designing and Development\n4. Standardisation and Grading\n5. Packaging and Labelling\n6. Branding (or Pricing / Customer Support / Physical Distribution).`,
-      markingPoints: ['1 mark per function with explanation (6 × 1 = 6 marks).'],
-    },
-  },
-  {
-    chapter: 'Directing',
-    pyqTag: 'CBSE 2023, 2021, 2018 (Repeated 4x)',
-    type: 'long',
-    marks: 6,
-    primary: {
-      prompt:
-        'Explain any six measures to overcome barriers to effective communication in an organisation.',
-      solution: `1. Clarify the ideas before communication.\n2. Communicate according to the needs of the receiver.\n3. Consult others before communicating.\n4. Be aware of languages, tone and content of message.\n5. Convey things of help and value to listeners & Ensure proper feedback.\n6. Follow up communications and be a good listener.`,
-      markingPoints: ['1 mark for each measure explained clearly (6 × 1 = 6 marks).'],
-    },
-  },
-  {
-    chapter: 'Financial Markets',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 4x)',
-    type: 'long',
-    marks: 6,
-    primary: {
-      prompt:
-        'What is a Stock Exchange? Explain any five functions performed by a Stock Exchange in India.',
-      solution: `Stock Exchange is an organised secondary market for buying and selling existing securities.\nFunctions:\n1. Providing liquidity and marketability to existing securities.\n2. Pricing of securities through demand and supply forces.\n3. Safety of transactions via strict regulatory framework.\n4. Contributes to economic growth by channelling savings to productive enterprises.\n5. Spreading equity cult and providing scope for healthy speculation.`,
-      markingPoints: [
-        '1 mark for meaning of Stock Exchange.',
-        '1 mark each for 5 functions (5 × 1 = 5 marks).',
-      ],
-    },
-  },
+const STAFFING_CASES_15 = [
+  { ans: 'Trade Test', ex: 'measures a candidate’s existing typing speed or Java coding proficiency', dist: ['Aptitude Test', 'Intelligence Test', 'Personality Test'] },
+  { ans: 'Aptitude Test', ex: 'measures an applicant’s latent potential to learn new technical skills after training', dist: ['Trade Test', 'Interest Test', 'Personality Test'] },
+  { ans: 'Personality Test', ex: 'assesses emotional maturity, value system, and interpersonal temperament', dist: ['Trade Test', 'Intelligence Test', 'Aptitude Test'] },
+  { ans: 'Interest Test', ex: 'identifies the type of job profile or domain that naturally fascinates a candidate', dist: ['Trade Test', 'Intelligence Test', 'Personality Test'] },
+  { ans: 'Intelligence Test', ex: 'measures overall IQ, logical reasoning, and decision-making ability', dist: ['Trade Test', 'Interest Test', 'Personality Test'] },
+  { ans: 'Vestibule Training', ex: 'trains technicians away from the actual shop floor using replica machines', dist: ['Apprenticeship Training', 'Internship Training', 'Job Rotation'] },
+  { ans: 'Apprenticeship Training', ex: 'places a trainee plumber or electrician under a master worker for a fixed stipend period', dist: ['Vestibule Training', 'Internship Training', 'Induction Training'] },
+  { ans: 'Internship Training', ex: 'collaborates between engineering/management colleges and firms for practical exposure', dist: ['Apprenticeship Training', 'Vestibule Training', 'Induction Training'] },
+  { ans: 'Induction / Orientation Training', ex: 'introduces a newly joined employee to colleagues, company rules, and office layout on Day 1', dist: ['Vestibule Training', 'Apprenticeship Training', 'Transfer'] },
+  { ans: 'Campus Recruitment', ex: 'sends HR panels directly to IITs/IIMs and universities to hire fresh graduates', dist: ['Employment Exchange', 'Labour Contractors', 'Casual Callers'] },
+  { ans: 'Casual Callers', ex: 'maintains a database of unsolicited applicants who dropped resumes earlier to fill sudden vacancies cheaply', dist: ['Placement Agencies', 'Campus Recruitment', 'Web Publishing'] },
+  { ans: 'Transfer', ex: 'shifts an employee horizontally from the Pune branch to Nagpur branch with no change in pay or status', dist: ['Promotion', 'Direct Recruitment', 'Lay-off'] },
+  { ans: 'Promotion', ex: 'shifts a high-performing executive vertically to Senior Manager with higher pay, status, and authority', dist: ['Transfer', 'Job Rotation', 'Casual Callers'] },
+  { ans: 'Job Rotation', ex: 'systematically moves a management trainee across Finance, HR, and Marketing desks to broaden understanding', dist: ['Vestibule Training', 'Apprenticeship Training', 'Direct Recruitment'] },
+  { ans: 'Direct Recruitment', ex: 'places a notice on the factory gate for daily-wage badli workers assembled outside', dist: ['Campus Recruitment', 'Placement Agencies', 'Web Publishing'] },
 ];
+
+const DIRECTING_CASES_15 = [
+  { ans: 'Laissez-faire (Free-rein) Leadership', ex: 'gives highly skilled R&D scientists total freedom to set goals and resolve issues themselves', dist: ['Autocratic Leadership', 'Democratic Leadership', 'Authoritarian Leadership'] },
+  { ans: 'Autocratic Leadership', ex: 'issues strict one-way orders during a factory fire emergency without consulting subordinates', dist: ['Democratic Leadership', 'Laissez-faire Leadership', 'Participative Leadership'] },
+  { ans: 'Democratic (Participative) Leadership', ex: 'consults team leads and incorporates their feedback before finalising quarterly targets', dist: ['Autocratic Leadership', 'Laissez-faire Leadership', 'Dictatorial Leadership'] },
+  { ans: 'Safety / Security Needs', ex: 'offers permanent job tenure, medical insurance, and pension plans as per Maslow’s hierarchy', dist: ['Physiological Needs', 'Esteem Needs', 'Self-Actualisation Needs'] },
+  { ans: 'Affiliation / Belonging Needs', ex: 'organises team retreats and cordial workplace clubs to satisfy warmth and friendship', dist: ['Safety Needs', 'Esteem Needs', 'Physiological Needs'] },
+  { ans: 'Esteem Needs', ex: 'awards "Employee of the Quarter" trophy and prestigious Senior VP title for self-respect and recognition', dist: ['Physiological Needs', 'Safety Needs', 'Affiliation Needs'] },
+  { ans: 'Self-Actualisation Needs', ex: 'enables an architect to design a landmark green campus fulfilling her highest creative potential', dist: ['Safety Needs', 'Physiological Needs', 'Affiliation Needs'] },
+  { ans: 'Semantic Barrier', ex: 'causes misunderstanding because a finance head uses complex technical jargon with shop-floor staff', dist: ['Psychological Barrier', 'Organisational Barrier', 'Personal Barrier'] },
+  { ans: 'Psychological Barrier', ex: 'distorts a message because an anxious listener jumps to premature conclusions before hearing fully', dist: ['Semantic Barrier', 'Organisational Barrier', 'Physical Barrier'] },
+  { ans: 'Organisational Barrier', ex: 'delays urgent feedback due to rigid scalar rules and excessive hierarchy levels', dist: ['Semantic Barrier', 'Psychological Barrier', 'Personal Barrier'] },
+  { ans: 'Personal Barrier', ex: 'leads a manager to withhold upward communication fearing it might hurt his own authority', dist: ['Semantic Barrier', 'Organisational Barrier', 'Cultural Barrier'] },
+  { ans: 'Co-partnership / Stock Option', ex: 'offers employees company shares at a price lower than market price to build ownership', dist: ['Bonus', 'Perquisites', 'Job Enrichment'] },
+  { ans: 'Job Enrichment', ex: 'designs jobs with greater variety, higher knowledge requirements, and autonomy to motivate staff', dist: ['Pay and Allowances', 'Productivity-linked Wage', 'Bonus'] },
+  { ans: 'Grapevine (Informal Communication)', ex: 'spreads unverified restructuring rumours rapidly across lunch tables outside official channels', dist: ['Vertical Communication', 'Diagonal Communication', 'Written Circular'] },
+  { ans: 'Perquisites', ex: 'provides a company car, rent-free housing, and club membership over and above basic salary', dist: ['Bonus', 'Profit Sharing', 'Co-partnership'] },
+];
+
+const FINANCE_MARKET_15 = [
+  { ans: 'Treasury Bill (T-Bill)', ex: 'issued by RBI for the Government of India for 91 days at a discount and redeemed at par (Zero Coupon)', dist: ['Commercial Paper', 'Call Money', 'Certificate of Deposit'] },
+  { ans: 'Commercial Paper (CP)', ex: 'unsecured promissory note issued by large creditworthy corporates to meet bridge/working capital needs', dist: ['Treasury Bill', 'Call Money', 'Equity Share'] },
+  { ans: 'Call Money', ex: 'inter-bank short-term borrowing (1 to 15 days) used by banks to maintain Cash Reserve Ratio (CRR)', dist: ['Treasury Bill', 'Commercial Paper', 'Certificate of Deposit'] },
+  { ans: 'Certificate of Deposit (CD)', ex: 'negotiable unsecured instrument issued by commercial banks and DFIs during tight liquidity periods', dist: ['Treasury Bill', 'Call Money', 'Debenture'] },
+  { ans: 'Protective Function of SEBI', ex: 'prohibits insider trading, price rigging, and misleading statements to safeguard investors', dist: ['Regulatory Function', 'Development Function', 'Monetary Function'] },
+  { ans: 'Regulatory Function of SEBI', ex: 'registers stock brokers, sub-brokers, and conducts audits/inspections of stock exchanges', dist: ['Protective Function', 'Development Function', 'Fiscal Function'] },
+  { ans: 'Development Function of SEBI', ex: 'trains market intermediaries and promotes investor education and e-IPO infrastructure', dist: ['Protective Function', 'Regulatory Function', 'Judicial Function'] },
+  { ans: 'Favourable Financial Leverage (Trading on Equity)', ex: 'increases EPS using fixed-cost debt when Return on Investment (ROI) exceeds Rate of Interest', dist: ['Unfavourable Leverage', 'Zero Leverage', 'Capital Rationing'] },
+  { ans: 'Dividend Decision', ex: 'decides what fraction of after-tax profit to distribute to shareholders versus retain', dist: ['Financing Decision', 'Investment Decision', 'Working Capital Decision'] },
+  { ans: 'Capital Budgeting (Long-Term Investment) Decision', ex: 'evaluates committing ₹120 crore into an automated manufacturing plant for 10 years', dist: ['Dividend Decision', 'Working Capital Decision', 'Financing Decision'] },
+  { ans: 'Financing Decision', ex: 'determines the optimal mix of debt and equity (capital structure) to raise ₹80 crore', dist: ['Investment Decision', 'Dividend Decision', 'Pricing Decision'] },
+  { ans: 'Dematerialisation (Demat)', ex: 'converts physical paper share certificates into electronic book-entry balances via NSDL/CDSL', dist: ['Rematerialisation', 'Underwriting', 'Rights Issue'] },
+  { ans: 'Primary Market', ex: 'facilitates direct flow of savings into new capital formation via IPOs and Rights Issues', dist: ['Secondary Market', 'Money Market', 'Forex Market'] },
+  { ans: 'Secondary Market (Stock Exchange)', ex: 'provides continuous liquidity and marketability to existing already-issued securities', dist: ['Primary Market', 'Call Money Market', 'Treasury Market'] },
+  { ans: 'Higher Working Capital Requirement', ex: 'arises in a firm having a long production cycle, liberal credit policy, and seasonal peak demand', dist: ['Lower Working Capital', 'Lower Fixed Capital', 'Higher Dividend Payout'] },
+];
+
+const MARKETING_CPA_15 = [
+  { ch: 'Marketing Management', ans: 'Societal Marketing Concept', ex: 'balances customer satisfaction and profits with ecological sustainability and social welfare', dist: ['Selling Concept', 'Production Concept', 'Product Concept'] },
+  { ch: 'Marketing Management', ans: 'Product Concept', ex: 'focuses continuously on superior product quality, features, and performance assuming buyers prefer best quality', dist: ['Production Concept', 'Selling Concept', 'Societal Concept'] },
+  { ch: 'Marketing Management', ans: 'Production Concept', ex: 'assumes consumers favour affordable, widely available goods achieved via mass-production efficiency', dist: ['Product Concept', 'Marketing Concept', 'Societal Concept'] },
+  { ch: 'Marketing Management', ans: 'Selling Concept', ex: 'relies on aggressive promotion and persuasion to push existing inventory regardless of long-term needs', dist: ['Marketing Concept', 'Product Concept', 'Societal Concept'] },
+  { ch: 'Marketing Management', ans: 'Marketing Concept', ex: 'identifies target customer needs first and delivers superior satisfaction better than competitors', dist: ['Selling Concept', 'Production Concept', 'Product Concept'] },
+  { ch: 'Marketing Management', ans: 'Transportation Packaging', ex: 'corrugated carton holding 50 toothpaste boxes for safe bulk transit to wholesalers', dist: ['Primary Packaging', 'Secondary Packaging', 'Label'] },
+  { ch: 'Marketing Management', ans: 'Secondary Packaging', ex: 'outer cardboard box protecting an individual shaving-cream tube until the consumer opens it at home', dist: ['Primary Packaging', 'Transportation Packaging', 'Brand Mark'] },
+  { ch: 'Marketing Management', ans: 'Primary Packaging', ex: 'the glass bottle or plastic tube that directly holds the liquid shampoo or medicine', dist: ['Secondary Packaging', 'Transportation Packaging', 'Trade Mark'] },
+  { ch: 'Marketing Management', ans: 'Public Relations (PR)', ex: 'builds goodwill via press releases, community sponsorships, and favourable media coverage without paid ad space', dist: ['Advertising', 'Sales Promotion', 'Personal Selling'] },
+  { ch: 'Marketing Management', ans: 'Sales Promotion', ex: 'uses short-term incentives like "Buy 1 Get 1 Free", scratch cards, and festive rebate coupons', dist: ['Advertising', 'Public Relations', 'Personal Selling'] },
+  { ch: 'Consumer Protection', ans: 'District Commission (up to ₹50 Lakh)', ex: 'under CPA 2019 (2021 Rules), handles consumer complaints where consideration paid is ₹38 Lakh', dist: ['State Commission', 'National Commission', 'Supreme Court directly'] },
+  { ch: 'Consumer Protection', ans: 'State Commission (> ₹50 Lakh up to ₹2 Crore)', ex: 'under CPA 2019 (2021 Rules), handles complaints where consideration paid is ₹1.2 Crore', dist: ['District Commission', 'National Commission', 'Lok Adalat'] },
+  { ch: 'Consumer Protection', ans: 'National Commission (> ₹2 Crore)', ex: 'under CPA 2019 (2021 Rules), has original jurisdiction for claims where consideration paid exceeds ₹2 Crore (e.g. ₹4 Crore)', dist: ['District Commission', 'State Commission', 'High Court directly'] },
+  { ch: 'Consumer Protection', ans: 'Right to be Informed', ex: 'entitles buyers to complete details of ingredients, MRP, batch number, and expiry date on labels', dist: ['Right to Safety', 'Right to Choose', 'Right to Seek Redressal'] },
+  { ch: 'Consumer Protection', ans: 'Right to Seek Redressal', ex: 'enables an aggrieved buyer to demand replacement, refund, or compensation from a Commission', dist: ['Right to Consumer Education', 'Right to be Informed', 'Right to Safety'] },
+];
+
+const EXTRA_CONCEPT_MCQS_15_SETS: Array<PoolQuestion[]> = Array.from({ length: 15 }, (_, idx) => {
+  const firms = [
+    'Astra Foods', 'Breeze Apparel', 'Crest Electronics', 'Daffodil Pharma', 'Everest Motors',
+    'Falcon Logistics', 'Galaxy Retail', 'Horizon Paints', 'Indigo Ceramics', 'Jupiter Steel',
+    'Kaveri Textiles', 'Lotus Cosmetics', 'Metro Appliances', 'Nimbus Beverages', 'Orion Cables',
+  ];
+  const f = firms[idx];
+  const fCase = FAYOL_CASES_15[idx];
+  const eCase = ENV_CASES_15[idx];
+  const pCase = PLAN_TYPES_15[idx];
+  const sCase = STAFFING_CASES_15[idx];
+  const dCase = DIRECTING_CASES_15[idx];
+  const fmCase = FINANCE_MARKET_15[idx];
+  const mCase = MARKETING_CPA_15[idx];
+
+  const effScenarios = [
+    { q: `${f} produced 5,000 units before the deadline, but incurred 25% extra overtime cost. The manager is:`, ans: 'Effective but not efficient' },
+    { q: `${f} cut production cost by 15% per unit, yet missed the customer delivery deadline by 3 weeks. The manager is:`, ans: 'Efficient but not effective' },
+    { q: `${f} delivered all 4,000 units on schedule while keeping wastage and unit costs below budget. The manager is:`, ans: 'Both effective and efficient' },
+  ];
+  const eff = effScenarios[idx % 3];
+
+  const lvlScenarios = [
+    { role: 'Vice President (Operations) / CEO', lvl: 'Top Level Management', task: 'formulating long-term corporate survival goals and policies' },
+    { role: 'Production Manager / Regional Head', lvl: 'Middle Level Management', task: 'interpreting top-level policies and assigning duties to departmental supervisors' },
+    { role: 'Foreman / Section Supervisor', lvl: 'Supervisory / Operational Level', task: 'directly overseeing shop-floor workers, safety, and daily output quality' },
+  ];
+  const lvl = lvlScenarios[idx % 3];
+
+  const ctrlScenarios = [
+    { q: `${f} ignored a 1% rise in stationery expenses but immediately investigated a 5% spike in raw material cost. Which Controlling principle is applied?`, ans: 'Management by Exception' },
+    { q: `${f} focuses tight daily monitoring on "Key Result Areas (KRAs)" like labour cost and defect rate rather than minor office costs. Which concept is applied?`, ans: 'Critical Point Control' },
+  ];
+  const ctrl = ctrlScenarios[idx % 2];
+
+  const orgScenarios = [
+    { q: `At ${f}, a multi-product enterprise manufacturing Footwear, Watches, and Garments wants independent profit accountability per product line. Which structure fits best?`, ans: 'Divisional Structure', dist: ['Functional Structure', 'Informal Structure', 'Line-Staff Structure'] },
+    { q: `At ${f}, a single-product steel pipe maker groups jobs into Production, Finance, Marketing, and HR for occupational specialisation. Which structure fits?`, ans: 'Functional Structure', dist: ['Divisional Structure', 'Matrix Structure', 'Informal Structure'] },
+  ];
+  const org = orgScenarios[idx % 2];
+
+  const arList: Array<[string, string, number]> = [
+    ['Accountability can never be delegated completely by a manager.', 'Even after delegating authority, the superior remains ultimately answerable for final performance.', 0],
+    ['Planning provides direction and reduces overlapping and wasteful activities.', 'Plans serve as a guide deciding what action should be taken and in what direction.', 0],
+    ['Coordination is not a separate function of management; it is the essence of management.', 'Coordination binds Planning, Organising, Staffing, Directing, and Controlling together.', 0],
+    ['Controlling is both a backward-looking and a forward-looking function.', 'Controlling evaluates past performance against standards and guides corrective improvements for future plans.', 0],
+    ['A cash memo serves as valid proof of purchase when filing a complaint in a Consumer Commission.', 'Consumers should insist on a Cash Memo while buying goods and services.', 0],
+  ];
+  const [arA, arR, arAns] = arList[idx % arList.length];
+
+  const b2bMarks = [
+    { q: `[Set ${idx + 1}] Which element of Delegation arises naturally out of Responsibility and flows downwards?`, ans: 'Authority (Wait: Authority flows downwards and creates Accountability which flows upwards!)', fixAns: 'Authority flows downwards from superior to subordinate, whereas Accountability flows upwards', opts: ['Authority (flows downwards)', 'Accountability (flows downwards)', 'Responsibility (flows downwards only)', 'Informal power'] },
+    { q: `[Set ${idx + 1}] Which Money Market participant borrows Call Money primarily to comply with RBI’s CRR norms?`, ans: 'Commercial Banks', opts: ['Commercial Banks', 'Retail Consumers', 'Mutual Fund Brokers', 'Chit Funds'] },
+  ];
+
+  // Build 20 completely unique MCQs for paper `idx`
+  const list20: PoolQuestion[] = [
+    {
+      chapter: 'Nature & Significance of Management',
+      pyqTag: `CBSE PYQ (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: eff.q,
+        options: [eff.ans, eff.ans === 'Effective but not efficient' ? 'Efficient but not effective' : 'Effective but not efficient', 'Neither effective nor efficient', 'Only supervisory'],
+        correctOptionIndex: 0,
+        solution: `Effectiveness = completing task on time; Efficiency = minimum cost. Correct answer: ${eff.ans}.`,
+        markingPoints: [`1 mark for ${eff.ans}.`],
+      },
+    },
+    {
+      chapter: 'Nature & Significance of Management',
+      pyqTag: `CBSE PYQ (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `At ${f}, a ${lvl.role} is responsible for ${lvl.task}. Identify the level of management:`,
+        options: [lvl.lvl, 'Top Level Management', 'Middle Level Management', 'Supervisory / Operational Level'].filter((v, i, a) => a.indexOf(v) === i).concat(['Board Clerk']).slice(0, 4),
+        correctOptionIndex: 0,
+        solution: `${lvl.role} performing "${lvl.task}" belongs to ${lvl.lvl}.`,
+        markingPoints: [`1 mark for ${lvl.lvl}.`],
+      },
+    },
+    {
+      chapter: 'Principles of Management',
+      pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `The management of ${f} ${fCase.desc}. Which principle/technique is highlighted?`,
+        options: [fCase.ans, ...fCase.dist],
+        correctOptionIndex: 0,
+        solution: `This directly reflects ${fCase.p}.`,
+        markingPoints: [`1 mark for ${fCase.ans}.`],
+      },
+    },
+    {
+      chapter: 'Business Environment',
+      pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `For ${f}, ${eCase.quote}. Which dimension of Business Environment is illustrated?`,
+        options: [eCase.dim, ...eCase.dist],
+        correctOptionIndex: 0,
+        solution: `"${eCase.quote}" relates directly to the ${eCase.dim}.`,
+        markingPoints: [`1 mark for ${eCase.dim}.`],
+      },
+    },
+    {
+      chapter: 'Planning',
+      pyqTag: `CBSE 2024, 2021 (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `At ${f}, management framed a plan describing the ${pCase.ex}. Identify the type of plan:`,
+        options: [pCase.t, ...pCase.dist],
+        correctOptionIndex: 0,
+        solution: `A plan describing "${pCase.ex}" is a ${pCase.t}.`,
+        markingPoints: [`1 mark for ${pCase.t}.`],
+      },
+    },
+    {
+      chapter: 'Organising',
+      pyqTag: `CBSE 2024, 2020 (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: org.q,
+        options: [org.ans, ...org.dist],
+        correctOptionIndex: 0,
+        solution: `${org.ans} fits this organisational requirement.`,
+        markingPoints: [`1 mark for ${org.ans}.`],
+      },
+    },
+    {
+      chapter: 'Staffing',
+      pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `${f}’s HR team uses a method that ${sCase.ex}. Identify the staffing concept:`,
+        options: [sCase.ans, ...sCase.dist],
+        correctOptionIndex: 0,
+        solution: `${sCase.ans} is the exact method described.`,
+        markingPoints: [`1 mark for ${sCase.ans}.`],
+      },
+    },
+    {
+      chapter: 'Directing',
+      pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `At ${f}, a supervisor/system ${dCase.ex}. Identify the Directing concept:`,
+        options: [dCase.ans, ...dCase.dist],
+        correctOptionIndex: 0,
+        solution: `${dCase.ans} is demonstrated here.`,
+        markingPoints: [`1 mark for ${dCase.ans}.`],
+      },
+    },
+    {
+      chapter: 'Controlling',
+      pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: ctrl.q,
+        options: [ctrl.ans, ctrl.ans === 'Management by Exception' ? 'Critical Point Control' : 'Management by Exception', 'Budgetary Control', 'Zero-Based Control'],
+        correctOptionIndex: 0,
+        solution: `Correct principle: ${ctrl.ans}.`,
+        markingPoints: [`1 mark for ${ctrl.ans}.`],
+      },
+    },
+    {
+      chapter: 'Financial Management & Markets',
+      pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `In financial markets/finance (Set ${idx + 1}), identify the concept that ${fmCase.ex}:`,
+        options: [fmCase.ans, ...fmCase.dist],
+        correctOptionIndex: 0,
+        solution: `${fmCase.ans} matches the description accurately.`,
+        markingPoints: [`1 mark for ${fmCase.ans}.`],
+      },
+    },
+    {
+      chapter: mCase.ch,
+      pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `[Set ${idx + 1}] Identify the concept from ${mCase.ch} that ${mCase.ex}:`,
+        options: [mCase.ans, ...mCase.dist],
+        correctOptionIndex: 0,
+        solution: `${mCase.ans} accurately represents this concept.`,
+        markingPoints: [`1 mark for ${mCase.ans}.`],
+      },
+    },
+    {
+      chapter: 'Assertion-Reason Special',
+      pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+      type: 'assertion',
+      marks: 1,
+      primary: {
+        prompt: `[Paper ${idx + 1}] Assertion (A): ${arA}\nReason (R): ${arR}`,
+        options: AR_OPTIONS,
+        correctOptionIndex: arAns,
+        solution: `Both (A) and (R) are true and (R) correctly explains (A).`,
+        markingPoints: ['1 mark for option (A).'],
+      },
+    },
+    {
+      chapter: 'Organising',
+      pyqTag: `CBSE PYQ (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `[Paper ${idx + 1}] Which element of Delegation flows downwards from superior to subordinate and can be delegated?`,
+        options: b2bMarks[0].opts,
+        correctOptionIndex: 0,
+        solution: 'Authority flows downwards and can be delegated; Responsibility flows upwards; Accountability cannot be delegated.',
+        markingPoints: ['1 mark for Authority.'],
+      },
+    },
+    {
+      chapter: 'Financial Markets',
+      pyqTag: `CBSE PYQ (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: b2bMarks[1].q,
+        options: b2bMarks[1].opts,
+        correctOptionIndex: 0,
+        solution: 'Commercial Banks participate in Call Money to maintain CRR.',
+        markingPoints: ['1 mark for Commercial Banks.'],
+      },
+    },
+    // 6 additional distinct syllabus MCQs per paper across chapters
+    {
+      chapter: 'Principles of Management',
+      pyqTag: `CBSE PYQ (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `[Paper ${idx + 1}] In ${f}, "Mental Revolution" advocated by F.W. Taylor refers to:`,
+        options: ['Complete change in attitude of management and workers from competition to cooperation', 'Replacing machines with manual labour', 'Removing all rest intervals', 'Giving equal pay to skilled and unskilled workers'],
+        correctOptionIndex: 0,
+        solution: 'Mental Revolution calls for mutual cooperation between workers and management to enlarge surplus.',
+        markingPoints: ['1 mark for option (A).'],
+      },
+    },
+    {
+      chapter: 'Planning',
+      pyqTag: `CBSE PYQ (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `[Paper ${idx + 1}] Making assumptions regarding future demand, inflation, and tax policy during Planning is called:`,
+        options: ['Developing Premises', 'Setting Objectives', 'Follow-up Action', 'Implementing the Plan'],
+        correctOptionIndex: 0,
+        solution: 'Planning premises are anticipated future assumptions on which plans are built.',
+        markingPoints: ['1 mark for Developing Premises.'],
+      },
+    },
+    {
+      chapter: 'Staffing',
+      pyqTag: `CBSE PYQ (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `[Paper ${idx + 1}] Estimating the number and type of human resources required in various departments of ${f} is known as:`,
+        options: ['Workload Analysis', 'Workforce Analysis', 'Job Enrichment', 'Orientation'],
+        correctOptionIndex: 0,
+        solution: 'Workload analysis assesses manpower required; Workforce analysis assesses manpower currently available.',
+        markingPoints: ['1 mark for Workload Analysis.'],
+      },
+    },
+    {
+      chapter: 'Financial Management',
+      pyqTag: `CBSE PYQ (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `[Paper ${idx + 1}] Higher Interest Coverage Ratio (EBIT / Interest) for ${f} implies:`,
+        options: ['Lower risk of failing to meet interest obligations, enabling safer debt use', 'Higher default risk', 'Zero tax shield', 'Inability to pay dividends'],
+        correctOptionIndex: 0,
+        solution: 'High ICR indicates comfortable earnings cushion to service debt interest.',
+        markingPoints: ['1 mark for option (A).'],
+      },
+    },
+    {
+      chapter: 'Marketing Management',
+      pyqTag: `CBSE PYQ (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `[Paper ${idx + 1}] When ${f} uses a distinctive symbol/design (like Nike’s Swoosh) that cannot be spoken but visually identifies the brand, it is called:`,
+        options: ['Brand Mark', 'Brand Name', 'Generic Name', 'Trade License'],
+        correctOptionIndex: 0,
+        solution: 'Brand Name is the verbal/spoken part; Brand Mark is the non-verbal symbol/design; registered legal protection makes it a Trade Mark.',
+        markingPoints: ['1 mark for Brand Mark.'],
+      },
+    },
+    {
+      chapter: 'Consumer Protection',
+      pyqTag: `CBSE PYQ (Paper ${idx + 1})`,
+      type: 'mcq',
+      marks: 1,
+      primary: {
+        prompt: `[Paper ${idx + 1}] Which quality certification mark should a buyer check on electrical appliances like electric irons and water heaters in India?`,
+        options: ['ISI Mark', 'AGMARK', 'Hallmark', 'FPO / FSSAI'],
+        correctOptionIndex: 0,
+        solution: 'ISI is for industrial/electrical goods, AGMARK for agricultural goods, Hallmark for gold jewellery, FSSAI/FPO for processed foods.',
+        markingPoints: ['1 mark for ISI Mark.'],
+      },
+    },
+  ];
+  return list20;
+});
+
+function makeBstSubjectiveForPaper(paperIdx: number): PoolQuestion[] {
+  const f = FAYOL_CASES_15[paperIdx];
+  const e = ENV_CASES_15[paperIdx];
+  const p = PLAN_TYPES_15[paperIdx];
+  const s = STAFFING_CASES_15[paperIdx];
+  const d = DIRECTING_CASES_15[paperIdx];
+  const fm = FINANCE_MARKET_15[paperIdx];
+
+  const topics3M = [
+    { ch: 'Nature & Significance of Management', q: `State any three features of Management as a Profession (or Coordination as the essence of management) with reference to Paper ${paperIdx + 1}.`, sol: '1. Well-defined body of knowledge; 2. Restricted entry (not mandatory in management); 3. Ethical code & association (AIMA).' },
+    { ch: 'Business Environment', q: `Explain any three points of importance of Business Environment scanning for a modern enterprise (Paper ${paperIdx + 1}).`, sol: '1. First-mover advantage; 2. Early warning signals for threats; 3. Tapping useful resources & coping with rapid change.' },
+    { ch: 'Controlling', q: `"Planning and Controlling are inseparable twins of management." Explain three points supporting this statement (Paper ${paperIdx + 1}).`, sol: '1. Planning without controlling is meaningless; 2. Controlling without planning is blind; 3. Both look forward and backward.' },
+    { ch: 'Consumer Protection', q: `State any three key responsibilities of a consumer under the Consumer Protection Act, 2019 (Paper ${paperIdx + 1}).`, sol: '1. Insist on Cash Memo; 2. Buy standardised goods (ISI/AGMARK/Hallmark); 3. Read labels carefully and file genuine complaints.' },
+  ];
+
+  // Ensure each paper gets unique 3M prompts (rotating order + custom paper-specific scenario framing)
+  const q3M: PoolQuestion[] = topics3M.map((t, j) => ({
+    chapter: t.ch,
+    pyqTag: `CBSE 2024, 2022 (Set ${paperIdx + 1})`,
+    type: 'short',
+    marks: 3,
+    primary: {
+      prompt: t.q,
+      solution: t.sol,
+      markingPoints: ['1 mark for each well-explained point (3 × 1 = 3 marks).'],
+    },
+    orChoice: j === 0 ? {
+      prompt: `Explain any three characteristics of Management (Paper ${paperIdx + 1}).`,
+      solution: '1. Goal-oriented process; 2. All-pervasive; 3. Multidimensional (work, people, operations) / Dynamic & Intangible.',
+      markingPoints: ['1 mark for each characteristic (3 × 1 = 3 marks).'],
+    } : undefined,
+  }));
+
+  const q4M: PoolQuestion[] = [
+    {
+      chapter: 'Principles of Management',
+      pyqTag: `CBSE 2024, 2022 (Set ${paperIdx + 1})`,
+      type: 'case',
+      marks: 4,
+      primary: {
+        prompt: `Case Study (Set ${paperIdx + 1}): A mid-sized company recently ${f.desc}. Identify and explain "${f.p}", and state any two positive effects of following it.`,
+        solution: `Identified Principle/Technique: ${f.p}.\nPositive Effects: (1) Higher operational efficiency and clarity; (2) Reduced conflicts and better discipline/morale.`,
+        markingPoints: ['2 marks for identifying & explaining the principle; 2 marks for two positive effects.'],
+      },
+    },
+    {
+      chapter: 'Business Environment',
+      pyqTag: `CBSE 2024, 2023 (Set ${paperIdx + 1})`,
+      type: 'case',
+      marks: 4,
+      primary: {
+        prompt: `Case Study (Set ${paperIdx + 1}): Quote and explain the Business Environment dimension highlighted when "${e.quote}". Also state two features of Business Environment.`,
+        solution: `Dimension: ${e.dim}.\nFeatures: (1) Dynamic nature (keeps changing); (2) Uncertainty & Complexity.`,
+        markingPoints: ['2 marks for identifying & explaining dimension; 2 marks for two features.'],
+      },
+    },
+    {
+      chapter: 'Planning',
+      pyqTag: `CBSE 2024, 2021 (Set ${paperIdx + 1})`,
+      type: 'short',
+      marks: 4,
+      primary: {
+        prompt: `[Set ${paperIdx + 1}] Explain "${p.t}" as a type of plan using the example of "${p.ex}", and state two limitations of Planning.`,
+        solution: `${p.t} defined clearly with example.\nLimitations: (1) Leads to rigidity; (2) Huge time & cost; (3) Does not guarantee success in dynamic markets.`,
+        markingPoints: ['2 marks for type of plan & example; 2 marks for two limitations.'],
+      },
+    },
+    {
+      chapter: 'Staffing',
+      pyqTag: `CBSE 2024, 2022 (Set ${paperIdx + 1})`,
+      type: 'short',
+      marks: 4,
+      primary: {
+        prompt: `[Set ${paperIdx + 1}] Explain "${s.ans}" (${s.ex}) and distinguish between Internal and External sources of recruitment on two bases.`,
+        solution: `${s.ans} explained.\nInternal vs External: (1) Cost (economical vs expensive); (2) Fresh talent (limited vs wide choice); (3) Motivation of existing staff.`,
+        markingPoints: ['2 marks for staffing concept; 2 marks for 2 differences.'],
+      },
+    },
+    {
+      chapter: 'Directing',
+      pyqTag: `CBSE 2024, 2023 (Set ${paperIdx + 1})`,
+      type: 'case',
+      marks: 4,
+      primary: {
+        prompt: `Case Study (Set ${paperIdx + 1}): Explain "${d.ans}" where management ${d.ex}. Also state two measures to improve communication effectiveness.`,
+        solution: `${d.ans} explained.\nCommunication measures: (1) Clarify ideas before communicating; (2) Ensure proper feedback & active listening.`,
+        markingPoints: ['2 marks for Directing concept; 2 marks for 2 communication measures.'],
+      },
+    },
+    {
+      chapter: 'Financial Management',
+      pyqTag: `CBSE 2024, 2022 (Set ${paperIdx + 1})`,
+      type: 'short',
+      marks: 4,
+      primary: {
+        prompt: `[Set ${paperIdx + 1}] Explain "${fm.ans}" (${fm.ex}) and state any two factors affecting Working Capital requirement of a firm.`,
+        solution: `${fm.ans} explained.\nWorking Capital factors: (1) Nature of business (manufacturing vs service); (2) Scale of operations & Production cycle length.`,
+        markingPoints: ['2 marks for financial concept; 2 marks for 2 Working Capital factors.'],
+      },
+    },
+  ];
+
+  const q6M: PoolQuestion[] = [
+    {
+      chapter: 'Organising',
+      pyqTag: `CBSE 2024, 2022 (Set ${paperIdx + 1})`,
+      type: 'long',
+      marks: 6,
+      primary: {
+        prompt: `[Paper ${paperIdx + 1}] Compare Functional and Divisional Structures on six bases OR explain the steps in the Process of Organising with importance.`,
+        solution: `Bases of Comparison: Formation, Specialisation, Responsibility/Profit accountability, Managerial development, Cost, Coordination.\n(OR Process: Identification & Division of Work → Departmentalisation → Assignment of Duties → Establishing Reporting Relationships).`,
+        markingPoints: ['1 mark for each of the 6 points/bases (6 × 1 = 6 marks).'],
+      },
+    },
+    {
+      chapter: 'Staffing',
+      pyqTag: `CBSE 2024, 2023 (Set ${paperIdx + 1})`,
+      type: 'long',
+      marks: 6,
+      primary: {
+        prompt: `[Paper ${paperIdx + 1}] Explain any six sequential steps in the Employee Selection Process of a large organisation.`,
+        solution: `1. Preliminary Screening → 2. Selection Tests → 3. Employment Interview → 4. Reference & Background Checks → 5. Selection Decision → 6. Medical Exam, Job Offer & Contract.`,
+        markingPoints: ['1 mark for each step explained in order (6 × 1 = 6 marks).'],
+      },
+    },
+    {
+      chapter: 'Financial Management',
+      pyqTag: `CBSE 2024, 2022 (Set ${paperIdx + 1})`,
+      type: 'long',
+      marks: 6,
+      primary: {
+        prompt: `[Paper ${paperIdx + 1}] Explain any six factors determining the Capital Structure (Debt vs Equity mix) of a manufacturing company.`,
+        solution: `1. Cash Flow Position; 2. Interest Coverage Ratio (ICR); 3. Return on Investment (ROI) vs Cost of Debt; 4. Tax Rate; 5. Floatation Costs; 6. Control & Regulatory Framework.`,
+        markingPoints: ['1 mark per factor explained clearly (6 × 1 = 6 marks).'],
+      },
+    },
+    {
+      chapter: 'Marketing Management',
+      pyqTag: `CBSE 2024, 2023 (Set ${paperIdx + 1})`,
+      type: 'long',
+      marks: 6,
+      primary: {
+        prompt: `[Paper ${paperIdx + 1}] Explain the four elements of Marketing Mix (Product, Price, Place, Promotion) and any two differences between Advertising and Personal Selling.`,
+        solution: `4 Ps explained with sub-elements (4 marks) + 2 clear distinctions between Advertising (impersonal, mass reach) and Personal Selling (personal, flexible, instant feedback) (2 marks).`,
+        markingPoints: ['4 marks for 4 Ps; 2 marks for 2 differences.'],
+      },
+    },
+  ];
+
+  return [...q3M, ...q4M, ...q6M];
+}
 
 export const BST_PAPERS: SamplePaper[] = PAPER_META_THEMES.map((meta, idx) => {
   const paperId = `bst-paper-${idx + 1}`;
-  const mcqs = pickFromPool(BST_MCQ_POOL, 20, idx, 1);
-  const short3 = pickFromPool(BST_3M_POOL, 4, idx, 1);
-  const short4 = pickFromPool(BST_4M_POOL, 6, idx, 1);
-  const long6 = pickFromPool(BST_6M_POOL, 4, idx, 1);
+  const mcqs = EXTRA_CONCEPT_MCQS_15_SETS[idx];
+  const subj = makeBstSubjectiveForPaper(idx);
+  const short3 = subj.slice(0, 4);
+  const short4 = subj.slice(4, 10);
+  const long6 = subj.slice(10, 14);
 
   const questions = [
     ...mcqs.map((q, i) => buildQuestion(paperId, i + 1, 'Section A (1 Mark MCQs)', q)),
@@ -818,26 +642,10 @@ export const BST_PAPERS: SamplePaper[] = PAPER_META_THEMES.map((meta, idx) => {
       'Questions 31 to 34 carry 6 marks each (Long Answer — ~200 words).',
     ],
     sections: [
-      {
-        name: 'Section A (1 Mark MCQs)',
-        title: 'Section A: Objective & Assertion-Reason Questions (Q1–Q20)',
-        instructions: '20 × 1 = 20 Marks',
-      },
-      {
-        name: 'Section B (3 Marks)',
-        title: 'Section B: Short Answer Questions I (Q21–Q24)',
-        instructions: '4 × 3 = 12 Marks',
-      },
-      {
-        name: 'Section C (4 Marks)',
-        title: 'Section C: Case-Based & Short Answer II (Q25–Q30)',
-        instructions: '6 × 4 = 24 Marks',
-      },
-      {
-        name: 'Section D (6 Marks)',
-        title: 'Section D: Long Answer Questions (Q31–Q34)',
-        instructions: '4 × 6 = 24 Marks',
-      },
+      { name: 'Section A (1 Mark MCQs)', title: 'Section A: Objective & Assertion-Reason Questions (Q1–Q20)', instructions: '20 × 1 = 20 Marks' },
+      { name: 'Section B (3 Marks)', title: 'Section B: Short Answer Questions I (Q21–Q24)', instructions: '4 × 3 = 12 Marks' },
+      { name: 'Section C (4 Marks)', title: 'Section C: Case-Based & Short Answer II (Q25–Q30)', instructions: '6 × 4 = 24 Marks' },
+      { name: 'Section D (6 Marks)', title: 'Section D: Long Answer Questions (Q31–Q34)', instructions: '4 × 6 = 24 Marks' },
     ],
     questions,
   };

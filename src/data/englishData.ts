@@ -1,942 +1,481 @@
 import type { SamplePaper } from '../types/exam';
+import { ENG_PASSAGE1_15, ENG_PASSAGE2_15 } from './englishPassages';
 import {
   PAPER_META_THEMES,
   buildQuestion,
-  pickFromPool,
 } from './paperBuilder';
 import type { PoolQuestion } from './paperBuilder';
 
-const ENG_PASSAGE1_POOL: PoolQuestion[] = [
+const NOTICE_TOPICS_15 = [
+  ['Inter-School Debate Competition on "AI in Classrooms"', 'Cultural Secretary', 'Sunshine Public School, Delhi'],
+  ['Annual Athletics Meet Selection Trials', 'Sports Captain', 'St. Xavier’s School, Pune'],
+  ['Educational Excursion to Jaipur & Udaipur', 'Head Boy / Head Girl', 'Kendriya Vidyalaya, Noida'],
+  ['Cleanliness & Zero-Waste Campus Drive', 'Eco Club Secretary', 'Greenwood Senior Secondary School'],
+  ['Lost Wristwatch / Geometry Box in School Auditorium', 'Student of Class XII-A', 'Modern Academy, Jaipur'],
+  ['Inter-House Quiz & Science Exhibition', 'Science Club Convenor', 'Delhi Public School, Gurugram'],
+  ['Free Eye & Dental Check-up Camp for Students', 'Medical Room In-charge', 'Lotus Valley School, Lucknow'],
+  ['Summer Coding & Robotics Workshop Registration', 'Computer Club President', 'Ryan International School'],
+  ['6-Hour Water Supply Shutdown for Tank Cleaning', 'President, RWA', 'Green Park Extension, New Delhi'],
+  ['Book Donation Drive for Rural School Libraries', 'Librarian / Head Girl', 'Bal Bharati School, Bhopal'],
+  ['Career Counselling Session for Class XII Streams', 'Academic Coordinator', 'Heritage Public School, Chandigarh'],
+  ['Auditions for Annual School Drama Festival', 'Dramatics Secretary', 'Springdales School, Delhi'],
+  ['Mandatory Submission of Board Exam Practical Files', 'Exam In-charge', 'Tagore Public School, Surat'],
+  ['Traffic Safety & Helmet Awareness Rally', 'NSS Programme Officer', 'DAV Senior Secondary School'],
+  ['Annual Alumni Meet & Felicitation Ceremony', 'Secretary, Alumni Cell', 'National Public School, Bengaluru'],
+];
+
+const INVITATION_TOPICS_15 = [
+  ['Annual Prize Distribution Function (Formal Card)', 'Principal, DPS Noida', 'Chief Guest: Sh. R.N. Verma (IAS)'],
+  ['Golden Jubilee Celebrations of School (Formal Card)', 'Principal & Staff, Vidya Mandir', 'Chief Guest: Dr. Meera Iyer'],
+  ['Inauguration of New AI & Robotics Lab (Formal Card)', 'Director, Modern Academy', 'Chief Guest: Prof. S. Kulkarni'],
+  ['Sister’s Wedding Ceremony (Informal Letter)', 'Rohan/Roshni', 'Inviting close friend Kabir to Dehradun'],
+  ['25th Wedding Anniversary Dinner (Informal Card)', 'Mr. & Mrs. Malhotra', 'Inviting close relatives & friends'],
+  ['Annual Sports Day & March Past (Formal Card)', 'Principal, St. Paul’s School', 'Chief Guest: Olympic Medallist'],
+  ['Housewarming Lunch at New Residence (Informal)', 'Ananya Sharma', 'Inviting friend Priya to Vasant Kunj'],
+  ['Formal Reply Declining Science Exhibition Chief Guest Invite', 'Dr. Neha Verma', 'Prior medical conference in Mumbai'],
+  ['Formal Reply Accepting Inter-School Debate Judge Invite', 'Prof. Arvind Rao', 'Confirming arrival at 9:30 a.m.'],
+  ['Informal Reply Declining Friend’s Birthday Party', 'Kabir Mehta', 'Scheduled JEE/Board mock camp'],
+  ['Book Launch of School Literary Anthology (Formal Card)', 'Editor & Principal', 'Chief Guest: Noted Author'],
+  ['Valedictory Ceremony for Class XII Farewell (Formal)', 'Class XI Students & Principal', 'School Auditorium at 4:00 p.m.'],
+  ['Music & Classical Dance Evening (Formal Card)', 'Cultural Wing, Heritage School', 'Padma Shri Guest Artist'],
+  ['Formal Reply Declining RWA Plantation Drive Invite', 'Municipal Commissioner', 'Outstation official tour'],
+  ['Informal Reply Accepting Cousin’s Graduation Party', 'Riya Kapoor', 'Excited to attend this Saturday'],
+];
+
+const LETTER_TOPICS_15 = [
+  ['Rising screen addiction & sleep deprivation among teenagers', 'Letter to Editor'],
+  ['Frequent traffic congestion and broken footpaths near schools', 'Letter to Editor'],
+  ['Need to expand public parks and urban tree cover against heatwaves', 'Letter to Editor'],
+  ['Urgent need for vocational & skill-based training in senior schools', 'Letter to Editor'],
+  ['Dangers of unregulated noise pollution during late-night events', 'Letter to Editor'],
+  ['Promoting e-waste collection drives in residential colonies', 'Letter to Editor'],
+  ['Encouraging youth participation in sports and mental wellness clubs', 'Letter to Editor'],
+  ['Concern over single-use plastic littering around tourist heritage sites', 'Letter to Editor'],
+  ['Applying for the post of "Accounts Executive" at Horizon Enterprises', 'Job Application + Bio-data'],
+  ['Applying for the post of "PGT Computer Science" at Sunrise Academy', 'Job Application + Bio-data'],
+  ['Applying for the post of "Marketing Trainee" at Apex Retail Ltd.', 'Job Application + Bio-data'],
+  ['Applying for the post of "Junior Content Editor" at Civic Press', 'Job Application + Bio-data'],
+  ['Need for better pedestrian crossings and road safety awareness', 'Letter to Editor'],
+  ['Rising mental stress among board examinees & role of school counsellors', 'Letter to Editor'],
+  ['Applying for the post of "Assistant Librarian" at National Heritage Trust', 'Job Application + Bio-data'],
+];
+
+const ARTICLE_TOPICS_15 = [
+  ['Empowering Girls Through Vocational & Digital Education', 'Article'],
+  ['Artificial Intelligence in Classrooms: Tool or Crutch?', 'Article'],
+  ['Importance of Financial Literacy for High-School Students', 'Article'],
+  ['Sustainable Lifestyle: Small Habits That Heal the Planet', 'Article'],
+  ['Mental Health & Exam Resilience Among Adolescents', 'Article'],
+  ['Why Public Libraries Still Matter in the Smartphone Era', 'Article'],
+  ['Role of Youth in Preserving India’s Cultural Heritage', 'Article'],
+  ['Healthy Eating vs Ultra-Processed Fast Food Among Teens', 'Article'],
+  ['Mega Blood Donation & Health Check-up Camp at School', 'Report'],
+  ['Annual Science & Innovation Exhibition Organised on Campus', 'Report'],
+  ['Inter-School Clean River & Tree Plantation Drive', 'Report'],
+  ['Cyber Safety & Anti-Phishing Awareness Workshop', 'Report'],
+  ['Annual Cultural Fest "Udaan 2025" Celebrated with Gusto', 'Report'],
+  ['Road Safety & First-Aid Training Camp for Senior Students', 'Report'],
+  ['Career Guidance & University Fair Held for Class XII', 'Report'],
+];
+
+const POETRY_EXTRACTS_5 = [
   {
-    chapter: 'Reading Comprehension (Discursive)',
-    pyqTag: 'CBSE 2024, 2022 Pattern (12M)',
-    type: 'case',
-    marks: 12,
-    primary: {
-      prompt: 'Read the passage carefully and answer the questions that follow:',
-      contextBox: `1. In an age dominated by instant notifications and algorithmic feeds, deep reading—the slow, immersive process of engaging with complex texts—has quietly become an endangered cognitive habit. Neuroscientists note that unlike spoken language, reading is not hardwired into human DNA; the brain must build new neural circuits connecting vision, language, and critical reflection.\n2. When readers skim headlines on glowing screens, the brain adopts an "F-shaped" scanning pattern, hunting for keywords while bypassing nuance, irony, and counter-arguments. Over time, this habit weakens cognitive patience—our willingness to sit with difficult prose until its deeper meaning unfolds.\n3. Yet print and long-form reading offer an irreplaceable gift: empathy. Stepping inside another character's consciousness trains the mind to inhabit perspectives alien to our own. Restoring daily quiet reading is therefore not nostalgia for paper—it is mental hygiene for democratic citizenship.`,
-      subQuestions: [
-        {
-          id: 'p1-1',
-          label: '(i)',
-          prompt: 'Why does the author call deep reading an "endangered cognitive habit"?',
-          marks: 1,
-          options: [
-            'Because constant digital notifications promote fast skimming over slow immersion',
-            'Because printed books are no longer published',
-            'Because spoken language has replaced written scripts',
-            'Because schools stopped teaching grammar',
-          ],
-          correctOptionIndex: 0,
-          answer: 'Because constant digital notifications and feeds promote skimming over slow immersive reading.',
-        },
-        {
-          id: 'p1-2',
-          label: '(ii)',
-          prompt: 'What does the "F-shaped scanning pattern" cause the brain to miss?',
-          marks: 1,
-          options: [
-            'Nuance, irony, and counter-arguments',
-            'Font size and page numbers',
-            'Hyperlinks and advertisements',
-            'Basic spelling of common words',
-          ],
-          correctOptionIndex: 0,
-          answer: 'Nuance, irony, and counter-arguments.',
-        },
-        {
-          id: 'p1-3',
-          label: '(iii)',
-          prompt: 'According to neuroscientists, how does reading differ from spoken language?',
-          marks: 2,
-          answer: 'Spoken language is biologically hardwired, whereas reading requires the brain to build new neural circuits linking vision, language, and reflection.',
-        },
-        {
-          id: 'p1-4',
-          label: '(iv)',
-          prompt: 'Explain the term "cognitive patience" as used in Paragraph 2.',
-          marks: 2,
-          answer: 'Cognitive patience is the mental willingness to stay engaged with dense or complex prose until its deeper meaning emerges.',
-        },
-        {
-          id: 'p1-5',
-          label: '(v)',
-          prompt: 'How does long-form reading cultivate empathy?',
-          marks: 2,
-          answer: 'It trains readers to step into another character’s consciousness and understand unfamiliar perspectives.',
-        },
-        {
-          id: 'p1-6',
-          label: '(vi)',
-          prompt: 'Find a word from Paragraph 1 that means "completely absorbing or involving".',
-          marks: 1,
-          options: ['Immersive', 'Hardwired', 'Algorithmic', 'Endangered'],
-          correctOptionIndex: 0,
-          answer: 'Immersive.',
-        },
-        {
-          id: 'p1-7',
-          label: '(vii)',
-          prompt: 'Why does the author compare quiet reading to "mental hygiene for democratic citizenship"?',
-          marks: 2,
-          answer: 'Because democracy requires citizens who can evaluate nuance, exercise patience with complex arguments, and empathise with diverse viewpoints.',
-        },
-        {
-          id: 'p1-8',
-          label: '(viii)',
-          prompt: 'The tone of the passage is primarily:',
-          marks: 1,
-          options: ['Reflective and analytical', 'Sarcastic and hostile', 'Purely humorous', 'Indifferent'],
-          correctOptionIndex: 0,
-          answer: 'Reflective and analytical.',
-        },
-      ],
-      solution: 'Complete CBSE Value Points provided per sub-question (8 sub-questions totalling 12 marks).',
-      markingPoints: ['4 MCQs × 1M = 4 Marks', '4 Short Answers × 2M = 8 Marks', 'Total = 12 Marks'],
-    },
+    poem: 'My Mother at Sixty-Six (Kamala Das)',
+    text: '"Driving from my parent’s home to Cochin last Friday morning, I saw my mother, beside me, doze, open mouthed, her face ashen like that of a corpse... and looked out at Young Trees sprinting, the merry children spilling out of their homes..."',
+    qs: [
+      ['Poetic device in "face ashen like that of a corpse":', ['Simile', 'Metaphor', 'Oxymoron', 'Pun'], 'Simile.'],
+      ['Why did the poet look out at "Young Trees sprinting"?', ['To distract herself from the painful thought of her mother’s mortality', 'To race the car', 'To count trees', 'To avoid traffic'], 'To escape the painful realisation of her mother’s ageing.'],
+      ['Poetic device in "Young Trees sprinting":', ['Personification', 'Hyperbole', 'Alliteration', 'Irony'], 'Personification.'],
+      ['Name the poet:', ['Kamala Das', 'Pablo Neruda', 'Adrienne Rich', 'John Keats'], 'Kamala Das.'],
+      ['What does "ashen" signify?', 'Pale, lifeless, and grey like ash.'],
+      ['Contrast between "mother" and "merry children":', 'Passive old age and frailty contrasted with vibrant, energetic youth.'],
+    ],
   },
   {
-    chapter: 'Reading Comprehension (Discursive)',
-    pyqTag: 'CBSE 2023, 2021 Pattern (12M)',
-    type: 'case',
-    marks: 12,
-    primary: {
-      prompt: 'Read the passage carefully and answer the questions that follow:',
-      contextBox: `1. Urban heat islands—metropolitan zones significantly warmer than surrounding rural landscapes—are no longer a distant climate footnote; they shape daily health and energy bills across Indian cities. Concrete roads and dark rooftops absorb solar radiation throughout the afternoon and release it slowly after sunset, keeping night-time temperatures dangerously elevated.\n2. Solutions do not always require futuristic megaprojects. Traditional wisdom offers clues: lime-washed cool roofs reflect up to 75% of sunlight, while shaded urban stepwells and native tree corridors cool surrounding microclimates by 2°C to 4°C through evapotranspiration.\n3. Citizens and municipal planners must treat urban shade as essential public infrastructure, just as vital as piped water or streetlights.`,
-      subQuestions: [
-        {
-          id: 'p2-1',
-          label: '(i)',
-          prompt: 'What primarily causes an Urban Heat Island?',
-          marks: 1,
-          options: [
-            'Concrete roads and dark surfaces absorbing and trapping solar heat',
-            'Excessive rainfall in rural areas',
-            'Dense tree canopies blocking wind',
-            'Underground metro tunnels',
-          ],
-          correctOptionIndex: 0,
-          answer: 'Concrete roads and dark rooftops absorbing heat and releasing it slowly at night.',
-        },
-        {
-          id: 'p2-2',
-          label: '(ii)',
-          prompt: 'How much sunlight can lime-washed cool roofs reflect?',
-          marks: 1,
-          options: ['Up to 75%', 'Up to 25%', 'Exactly 10%', 'Less than 5%'],
-          correctOptionIndex: 0,
-          answer: 'Up to 75%.',
-        },
-        {
-          id: 'p2-3',
-          label: '(iii)',
-          prompt: 'Why are elevated night-time temperatures in cities a concern?',
-          marks: 2,
-          answer: 'Dark surfaces release stored heat after sunset, preventing nocturnal cooling and straining human health and power grids.',
-        },
-        {
-          id: 'p2-4',
-          label: '(iv)',
-          prompt: 'Mention two low-cost traditional cooling remedies highlighted in Paragraph 2.',
-          marks: 2,
-          answer: 'Lime-washed cool roofs and shaded urban stepwells / native tree corridors.',
-        },
-        {
-          id: 'p2-5',
-          label: '(v)',
-          prompt: 'By how much can native tree corridors cool local microclimates, and through what process?',
-          marks: 2,
-          answer: 'By 2°C to 4°C through evapotranspiration.',
-        },
-        {
-          id: 'p2-6',
-          label: '(vi)',
-          prompt: 'Find a synonym for "crucial / indispensable" from Paragraph 3.',
-          marks: 1,
-          options: ['Vital', 'Distant', 'Elevated', 'Traditional'],
-          correctOptionIndex: 0,
-          answer: 'Vital (or Essential).',
-        },
-        {
-          id: 'p2-7',
-          label: '(vii)',
-          prompt: 'What shift in mindset does the author recommend to municipal planners?',
-          marks: 2,
-          answer: 'Planners must treat urban shade and green cooling corridors as essential public infrastructure on par with piped water and streetlights.',
-        },
-        {
-          id: 'p2-8',
-          label: '(viii)',
-          prompt: 'Which title best suits the passage?',
-          marks: 1,
-          options: [
-            'Cooling Our Cities Through Shade and Smart Design',
-            'Why Rural Villages Should Build Skyscrapers',
-            'The History of Streetlights',
-            'Advantages of Asphalt Highways',
-          ],
-          correctOptionIndex: 0,
-          answer: 'Cooling Our Cities Through Shade and Smart Design.',
-        },
-      ],
-      solution: 'All 8 sub-questions mapped to 12 marks as per CBSE Section A Reading blueprint.',
-      markingPoints: ['4 MCQs × 1M = 4M', '4 Short Answers × 2M = 8M', 'Total = 12 Marks'],
-    },
+    poem: 'Keeping Quiet (Pablo Neruda)',
+    text: '"What I want should not be confused with total inactivity. Life is what it is about; I want no truck with death. If we were not so single-minded about keeping our lives moving, and for once could do nothing, perhaps a huge silence might interrupt this sadness..."',
+    qs: [
+      ['"I want no truck with death" means:', ['The poet does not advocate death or total lifelessness', 'He dislikes heavy trucks', 'He supports war', 'He fears quietness'], 'Stillness is mindful introspection, not death.'],
+      ['What makes humans "single-minded"?', ['Obsession with relentless material progress and activity', 'Love for silence', 'Sleeping early', 'Helping neighbours'], 'Relentless obsession with keeping lives moving.'],
+      ['Name the poet:', ['Pablo Neruda', 'Robert Frost', 'John Keats', 'Kamala Das'], 'Pablo Neruda.'],
+      ['Which teacher later in the poem shows life continues under apparent stillness?', ['The Earth', 'The Ocean', 'The Sun', 'A Mountain'], 'The Earth during winter dormancy.'],
+      ['What is the "sadness" Neruda refers to?', 'Never understanding ourselves and threatening humanity with destruction.'],
+      ['How can a "huge silence" help humanity?', 'By pausing frantic haste so we introspect and cultivate universal brotherhood.'],
+    ],
   },
   {
-    chapter: 'Reading Comprehension (Discursive)',
-    pyqTag: 'CBSE 2024, 2020 Pattern (12M)',
-    type: 'case',
-    marks: 12,
-    primary: {
-      prompt: 'Read the passage carefully and answer the questions that follow:',
-      contextBox: `1. Failure is often celebrated in startup biographies as a badge of honour, yet in classrooms students still dread a single red mark on their answer scripts. Psychologists call this "perfectionism paralysis"—the fear that making an error exposes permanent incompetence rather than a temporary gap in strategy.\n2. Carol Dweck’s research on Growth Mindset reveals that praising effort and strategy rather than innate "smartness" makes learners more resilient when confronting unfamiliar problems. A student told "You worked systematically on that proof" approaches the next challenge boldly; one told "You are a genius" often avoids harder tasks to protect that fragile label.\n3. True mastery treats mistakes as diagnostic feedback—an essential compass pointing toward what to practice next.`,
-      subQuestions: [
-        {
-          id: 'p3-1',
-          label: '(i)',
-          prompt: 'What is meant by "perfectionism paralysis"?',
-          marks: 1,
-          options: [
-            'Fear that making errors proves permanent incompetence, causing hesitation',
-            'Writing neatly in exams',
-            'Celebrating startup failures',
-            'Memorising textbooks word for word',
-          ],
-          correctOptionIndex: 0,
-          answer: 'Fear that an error exposes permanent incompetence rather than a fixable strategy gap.',
-        },
-        {
-          id: 'p3-2',
-          label: '(ii)',
-          prompt: 'Why do students praised solely for "smartness" sometimes avoid tough tasks?',
-          marks: 1,
-          options: [
-            'To protect their fragile "genius" label from failure',
-            'Because they dislike teachers',
-            'Because tough tasks carry no marks',
-            'Because they prefer sports',
-          ],
-          correctOptionIndex: 0,
-          answer: 'To protect their fragile label of being smart.',
-        },
-        {
-          id: 'p3-3',
-          label: '(iii)',
-          prompt: 'Contrast how startup culture and traditional classrooms view failure.',
-          marks: 2,
-          answer: 'Startups celebrate failure as a learning badge, whereas classrooms make students dread mistakes as a sign of inadequacy.',
-        },
-        {
-          id: 'p3-4',
-          label: '(iv)',
-          prompt: 'What kind of praise builds resilience according to Carol Dweck?',
-          marks: 2,
-          answer: 'Praising effort, persistence, and strategy rather than innate intelligence.',
-        },
-        {
-          id: 'p3-5',
-          label: '(v)',
-          prompt: 'How does the author redefine mistakes in Paragraph 3?',
-          marks: 2,
-          answer: 'As diagnostic feedback—a compass showing which skills or concepts need targeted practice next.',
-        },
-        {
-          id: 'p3-6',
-          label: '(vi)',
-          prompt: 'Find a word in Paragraph 2 that means "inborn / natural".',
-          marks: 1,
-          options: ['Innate', 'Fragile', 'Systematically', 'Resilient'],
-          correctOptionIndex: 0,
-          answer: 'Innate.',
-        },
-        {
-          id: 'p3-7',
-          label: '(vii)',
-          prompt: 'Suggest two practical ways teachers can encourage a Growth Mindset.',
-          marks: 2,
-          answer: 'By giving specific feedback on problem-solving strategy and allowing revision/reflection on errors without stigma.',
-        },
-        {
-          id: 'p3-8',
-          label: '(viii)',
-          prompt: 'The word "diagnostic" in Paragraph 3 implies:',
-          marks: 1,
-          options: [
-            'Identifying the exact root cause of a problem to fix it',
-            'Punishing a learner',
-            'Ignoring exam scores',
-            'Repeating old mistakes',
-          ],
-          correctOptionIndex: 0,
-          answer: 'Identifying the root cause to improve performance.',
-        },
-      ],
-      solution: '12-mark Discursive Reading comprehension solution key.',
-      markingPoints: ['4 MCQs × 1M = 4M', '4 Short Answers × 2M = 8M', 'Total = 12 Marks'],
-    },
+    poem: 'A Thing of Beauty (John Keats)',
+    text: '"A thing of beauty is a joy forever: Its loveliness increases; it will never pass into nothingness; but will keep a bower quiet for us, and a sleep full of sweet dreams, and health, and quiet breathing."',
+    qs: [
+      ['What does "never pass into nothingness" imply?', ['True beauty is eternal and never fades away', 'Beauty vanishes quickly', 'Beauty costs money', 'Sleep lasts forever'], 'True beauty remains immortal and ever-increasing.'],
+      ['What is a "bower" here?', ['A pleasant shady shelter under trees', 'A tall palace', 'A noisy street', 'A stormy sea'], 'A peaceful shady grove/shelter.'],
+      ['Name the poet:', ['John Keats', 'Pablo Neruda', 'Robert Frost', 'Adrienne Rich'], 'John Keats.'],
+      ['Which phrase shows beauty’s calming effect on the body?', ['"quiet breathing" and "health"', '"pass into nothingness"', '"despondence"', '"inhuman dearth"'], 'Health and quiet breathing.'],
+      ['How does beauty comfort us during "gloomy days"?', 'It weaves a flowery band binding us to Earth and lifts the dark pall from our spirits.'],
+      ['Mention two things of beauty Keats lists later in the poem.', 'The sun, the moon, old and young trees, daffodils, clear rills, and musk-rose blooms.'],
+    ],
+  },
+  {
+    poem: 'A Roadside Stand (Robert Frost)',
+    text: '"The polished traffic passed with a mind ahead, Or if ever aside a moment, then out of sorts At having the landscape marred with the artless paint Of signs that with N turned wrong and S turned wrong..."',
+    qs: [
+      ['What does "polished traffic" refer to?', ['Wealthy city motorists in sleek cars', 'Freshly painted roads', 'Traffic police', 'Village tractors'], 'Wealthy urban commuters speeding by in polished cars.'],
+      ['Why were passing motorists "out of sorts"?', ['Annoyed that rustic signs spoiled the scenic landscape', 'Their cars broke down', 'Goods were too cheap', 'Police fined them'], 'Irritated by clumsy N/S signs marring the scenery.'],
+      ['Name the poet:', ['Robert Frost', 'John Keats', 'Pablo Neruda', 'Kamala Das'], 'Robert Frost.'],
+      ['Poetic device in "polished traffic":', ['Transferred Epithet', 'Simile', 'Oxymoron', 'Onomatopoeia'], 'Transferred Epithet (people inside are polished/sophisticated).'],
+      ['What did the roadside stand owners genuinely hope for?', 'To earn some "city money" by selling wild berries and golden squash.'],
+      ['What contrast does Frost highlight?', 'Callous urban indifference versus the desperate economic struggle of rural folk.'],
+    ],
+  },
+  {
+    poem: 'Aunt Jennifer’s Tigers (Adrienne Rich)',
+    text: '"Aunt Jennifer’s tigers prance across a screen, Bright topaz denizens of a world of green. They do not fear the men beneath the tree; They pace in sleek chivalric certainty."',
+    qs: [
+      ['Why are the tigers called "bright topaz denizens"?', ['Yellow-golden like topaz gems inhabiting the green forest', 'Because they live in caves', 'Because they are made of stone', 'Because they sleep at noon'], 'Golden-yellow inhabitants of the lush green forest.'],
+      ['What does "They do not fear the men beneath the tree" reflect?', ['Bold fearlessness contrasting with Aunt Jennifer’s own terror', 'Hunters have no weapons', 'Tigers live in zoos', 'Men are friends'], 'Fearless confidence unlike Aunt Jennifer’s oppressed life.'],
+      ['Name the poet:', ['Adrienne Rich', 'Kamala Das', 'John Keats', 'Robert Frost'], 'Adrienne Rich.'],
+      ['Alliteration in the extract:', ['"chivalric certainty" / "prance ... screen"', '"world of green"', '"bright topaz"', '"men beneath"'], 'Chivalric certainty.'],
+      ['Why did Aunt Jennifer’s fingers flutter through her wool?', 'Due to lifelong emotional trauma and the heavy burden of Uncle’s wedding band.'],
+      ['How will Aunt Jennifer’s tigers survive after her death?', 'Her artistic creation will continue prancing proudly and fearlessly on the tapestry.'],
+    ],
   },
 ];
 
-const ENG_PASSAGE2_POOL: PoolQuestion[] = [
+const VISTAS_EXTRACTS_5 = [
   {
-    chapter: 'Reading Comprehension (Case-Based Factual)',
-    pyqTag: 'CBSE 2024, 2023 Pattern (10M)',
-    type: 'case',
-    marks: 10,
-    primary: {
-      prompt: 'Read the case-based factual report & data table carefully and answer the questions:',
-      contextBox: `India’s Digital Payments Surge (2020–2024 Survey):\nUnified Payments Interface (UPI) transformed small-ticket retail commerce across Tier-2 and Tier-3 towns.\n\nAnnual Transaction Share Summary:\n• 2020: UPI (42%), Cards (34%), Cash-on-Delivery (24%)\n• 2022: UPI (64%), Cards (22%), Cash-on-Delivery (14%)\n• 2024: UPI (79%), Cards (13%), Cash-on-Delivery (8%)\n\nSurvey of 4,000 small merchants noted 86% experienced faster checkout times, while 19% reported occasional connectivity glitches in semi-urban pockets.`,
-      subQuestions: [
-        {
-          id: 'c1-1',
-          label: '(i)',
-          prompt: 'By how many percentage points did UPI share increase from 2020 to 2024?',
-          marks: 1,
-          options: ['37 percentage points', '22 percentage points', '15 percentage points', '42 percentage points'],
-          correctOptionIndex: 0,
-          answer: '79% − 42% = 37 percentage points.',
-        },
-        {
-          id: 'c1-2',
-          label: '(ii)',
-          prompt: 'Which payment mode recorded the sharpest decline between 2020 and 2024?',
-          marks: 1,
-          options: ['Cards (fell by 21 points)', 'Cash-on-Delivery (fell by 16 points)', 'UPI', 'Both rose equally'],
-          correctOptionIndex: 0,
-          answer: 'Cards dropped from 34% to 13% (a 21-point decline), compared to 16 points for COD.',
-        },
-        {
-          id: 'c1-3',
-          label: '(iii)',
-          prompt: 'What primary operational benefit did 86% of small merchants report?',
-          marks: 2,
-          answer: 'Faster checkout times at retail counters.',
-        },
-        {
-          id: 'c1-4',
-          label: '(iv)',
-          prompt: 'Mention one persistent challenge faced in semi-urban pockets and suggest a practical fix.',
-          marks: 2,
-          answer: '19% faced occasional internet connectivity glitches; offline/lite UPI modes and stronger rural telecom towers can resolve this.',
-        },
-        {
-          id: 'c1-5',
-          label: '(v)',
-          prompt: 'What does the steady drop in Cash-on-Delivery (24% → 8%) indicate about consumer trust?',
-          marks: 2,
-          answer: 'Consumers increasingly trust instant digital verification and QR-based settlements even for small purchases.',
-        },
-        {
-          id: 'c1-6',
-          label: '(vi)',
-          prompt: 'Total sample size of small merchants surveyed was:',
-          marks: 1,
-          options: ['4,000', '2,024', '860', '1,900'],
-          correctOptionIndex: 0,
-          answer: '4,000.',
-        },
-        {
-          id: 'c1-7',
-          label: '(vii)',
-          prompt: 'In 2024, Cards and Cash-on-Delivery combined accounted for:',
-          marks: 1,
-          options: ['21%', '36%', '58%', '8%'],
-          correctOptionIndex: 0,
-          answer: '13% + 8% = 21%.',
-        },
-      ],
-      solution: 'Case-based factual passage key (10 Marks total).',
-      markingPoints: ['4 MCQs × 1M = 4M', '3 Short Answers × 2M = 6M', 'Total = 10 Marks'],
-    },
+    ch: 'The Third Level (Jack Finney)',
+    text: '"Have you ever been there? It’s a wonderful town still, with big old frame houses, huge lawns, and tremendous trees... And in 1894, summer evenings were twice as long, and people sat out on their lawns..."',
+    qs: [
+      ['Which town is Charley describing?', ['Galesburg, Illinois', 'New Haven', 'Boston', 'Chicago'], 'Galesburg, Illinois.'],
+      ['Author of "The Third Level":', ['Jack Finney', 'Kalki', 'Pearl S. Buck', 'Susan Hill'], 'Jack Finney.'],
+      ['Why did Charley want tickets to 1894 Galesburg?', 'To escape the anxiety, war fears, and rush of the modern world.'],
+      ['Why couldn’t Charley buy the tickets at the counter?', 'His modern currency bills were rejected by the 1894 clerk as fake.'],
+    ],
   },
   {
-    chapter: 'Reading Comprehension (Case-Based Factual)',
-    pyqTag: 'CBSE 2024, 2022 Pattern (10M)',
-    type: 'case',
-    marks: 10,
-    primary: {
-      prompt: 'Read the environmental study data below and answer the questions:',
-      contextBox: `Youth E-Waste Awareness Study (3,000 College & Class 12 Students, 2024):\n• Old Phones Kept Unused in Drawers: 54%\n• Handed Over to Authorised E-Waste Recyclers: 18%\n• Sold / Exchanged Online: 20%\n• Thrown in Regular Household Trash: 8%\n\nKey Finding: 71% of respondents were unaware of their city’s nearest certified e-waste drop-off centre, though 82% expressed willingness to recycle if schools/colleges installed collection bins.`,
-      subQuestions: [
-        {
-          id: 'c2-1',
-          label: '(i)',
-          prompt: 'What is the most common fate of old phones among surveyed students?',
-          marks: 1,
-          options: [
-            'Kept unused in drawers (54%)',
-            'Authorised recycling (18%)',
-            'Household trash (8%)',
-            'Online exchange (20%)',
-          ],
-          correctOptionIndex: 0,
-          answer: 'Kept unused in drawers (54%).',
-        },
-        {
-          id: 'c2-2',
-          label: '(ii)',
-          prompt: 'Why is formal e-waste recycling currently low (18%) despite 82% willingness?',
-          marks: 2,
-          answer: '71% of students are unaware of nearby certified drop-off centres, showing an accessibility and awareness gap.',
-        },
-        {
-          id: 'c2-3',
-          label: '(iii)',
-          prompt: 'Calculate the percentage of students whose old phones neither reach recyclers nor get exchanged.',
-          marks: 1,
-          options: ['62% (54% + 8%)', '26%', '74%', '38%'],
-          correctOptionIndex: 0,
-          answer: '54% (unused) + 8% (trash) = 62%.',
-        },
-        {
-          id: 'c2-4',
-          label: '(iv)',
-          prompt: 'Why is throwing 8% of phones in household trash hazardous?',
-          marks: 2,
-          answer: 'Electronics contain toxic heavy metals (lead, mercury, lithium) that leach into soil and groundwater.',
-        },
-        {
-          id: 'c2-5',
-          label: '(v)',
-          prompt: 'Suggest one actionable campus initiative backed by the survey data.',
-          marks: 2,
-          answer: 'Install clearly labelled e-waste collection bins inside schools and colleges, as 82% of students are willing to use them.',
-        },
-        {
-          id: 'c2-6',
-          label: '(vi)',
-          prompt: 'How many students in the sample of 3,000 recycle through authorised centres?',
-          marks: 1,
-          options: ['540 students', '300 students', '600 students', '240 students'],
-          correctOptionIndex: 0,
-          answer: '18% of 3,000 = 540 students.',
-        },
-        {
-          id: 'c2-7',
-          label: '(vii)',
-          prompt: 'Find the word in the extract that means "certified / officially approved".',
-          marks: 1,
-          options: ['Authorised', 'Unused', 'Willingness', 'Household'],
-          correctOptionIndex: 0,
-          answer: 'Authorised.',
-        },
-      ],
-      solution: '10-Mark Case-Based Passage Marking Scheme.',
-      markingPoints: ['4 MCQs × 1M = 4M', '3 Short Answers × 2M = 6M', 'Total = 10 Marks'],
-    },
+    ch: 'The Tiger King (Kalki)',
+    text: '"The Maharaja sank into gloom. But soon came the happy news which dispelled that gloom. In his own state sheep began to disappear frequently from a hillside village. It was first ascertained that this was not the work of Khader Mian Saheb..."',
+    qs: [
+      ['Why had the Maharaja sunk into gloom?', ['He had killed 99 tigers and could not find the 100th tiger', 'He lost his crown', 'His Dewan resigned', 'He hated hunting'], 'Only one tiger remained to reach 100.'],
+      ['Literary tone of Kalki’s story:', ['Satire and dramatic irony', 'Pure tragedy', 'Scientific essay', 'Pastoral myth'], 'Satire and dramatic irony.'],
+      ['What did disappearing sheep suggest?', 'A tiger was actively prowling near the hillside village.'],
+      ['How did the 100th tiger ironically kill the King?', 'A sliver from a cheap wooden toy tiger pierced his hand and caused fatal infection.'],
+    ],
+  },
+  {
+    ch: 'Journey to the End of the Earth (Tishani Doshi)',
+    text: '"Students on Ice, the programme I was working with on the Shokalskiy, aims to do exactly this by taking high school students to the ends of the world and providing them with inspiring educational opportunities..."',
+    qs: [
+      ['Who founded the "Students on Ice" programme?', ['Geoff Green', 'Jack Finney', 'Dr. Sadao', 'Charley'], 'Geoff Green.'],
+      ['Why did Geoff Green shift from celebrities to high school students?', ['Students are future policy-makers ready to absorb and act', 'Students paid more', 'Celebrities disliked snow', 'Ships were small'], 'Young minds can absorb, learn, and act on climate change.'],
+      ['Name the Russian research vessel:', 'Akademik Shokalskiy.'],
+      ['Why is Antarctica ideal to study Earth’s past, present, and future?', 'Its ice-cores preserve half-million-year-old carbon records and reveal current glacial retreat.'],
+    ],
+  },
+  {
+    ch: 'The Enemy (Pearl S. Buck)',
+    text: '"If we sheltered a white man in our house we should be arrested and if we turned him over as a prisoner, he would certainly die."',
+    qs: [
+      ['Who spoke these words and about whom?', ['Dr. Sadao about the wounded American POW Tom', 'The General about Sadao', 'Yumi about Hana', 'Takima about soldiers'], 'Dr. Sadao Hoki about the American sailor.'],
+      ['Author of "The Enemy":', ['Pearl S. Buck', 'Susan Hill', 'Zitkala-Sa', 'Kalki'], 'Pearl S. Buck.'],
+      ['How did the servants react to sheltering the prisoner?', 'Out of fear and patriotic prejudice, they refused to stay and left the household.'],
+      ['How did Dr. Sadao finally resolve his moral conflict?', 'He saved Tom’s life surgically and later provided a boat, food, and flashlight for his safe escape.'],
+    ],
+  },
+  {
+    ch: 'On the Face of It (Susan Hill)',
+    text: '"Look at all those people who are in pain and brave and never cry and never complain and don’t feel sorry for themselves... Think of all those people worse off than you."',
+    qs: [
+      ['Who is the speaker and who is he advising?', ['Mr. Lamb advising Derry', 'Derry advising his mother', 'Mother advising Lamb', 'Doctor advising Derry'], 'Mr. Lamb advising Derry.'],
+      ['Why did Derry avoid people earlier?', ['He felt people stared at or pitied his acid-burnt face', 'He lived abroad', 'He disliked gardens', 'He was deaf'], 'People’s cruel comments and pity made him bitter.'],
+      ['What physical disability did Mr. Lamb himself have?', 'He had lost one leg in war and wore a tin leg.'],
+      ['Why did Derry return to Mr. Lamb’s garden at the end?', 'Mr. Lamb’s open warmth cured Derry’s fear, inspiring him to stand up to life—though he found Lamb fallen from the ladder.'],
+    ],
   },
 ];
 
-const ENG_WRITING_Q3_POOL: PoolQuestion[] = [
+const FLAMINGO_PROSE_EXTRACTS_5 = [
   {
-    chapter: 'Creative Writing - Notice',
-    pyqTag: 'CBSE 2024, 2023, 2019 (Repeated 5x)',
-    type: 'short',
-    marks: 4,
-    primary: {
-      prompt:
-        'You are Aarav/Ananya, Cultural Secretary of Sunshine Public School, Delhi. Draft a Notice (50 words) informing Class XI–XII students about an Inter-School Debate Competition on "AI in Classrooms" and inviting registrations.',
-      solution: `[Boxed Format Required]\nSUNSHINE PUBLIC SCHOOL, DELHI\nNOTICE\n12 October 2025\nINTER-SCHOOL DEBATE COMPETITION\nStudents of Classes XI–XII are informed that an Inter-School Debate Competition on "AI in Classrooms" will be held on 25 October 2025 at 10:00 a.m. in the School Auditorium. Interested speakers must register with the undersigned by 18 October 2025.\nAarav\n(Cultural Secretary)`,
-      markingPoints: [
-        'Format (1 mark): Box, Name of Issuing Authority, NOTICE, Date, Heading, Signature & Designation.',
-        'Content (2 marks): Event, Date/Time/Venue, Target group, Deadline.',
-        'Accuracy/Expression (1 mark): Within 50 words, formal third-person tone.',
-      ],
-    },
-    orChoice: {
-      prompt:
-        'You are the President of the RWA, Green Park Extension. Draft a Notice (50 words) informing residents about a scheduled 6-hour water supply shutdown for overhead tank cleaning.',
-      solution: `[Boxed Format]\nRESIDENTS WELFARE ASSOCIATION, GREEN PARK EXTN.\nNOTICE\n14 November 2025\nWATER SUPPLY SHUTDOWN\nResidents are hereby informed that water supply will remain suspended on Sunday, 16 November 2025, from 10:00 a.m. to 4:00 p.m. for annual cleaning of overhead tanks. Kindly store sufficient water in advance. Inconvenience is regretted.\nR.K. Sharma\n(President, RWA)`,
-      markingPoints: ['Format: 1M | Content: 2M | Expression: 1M (Total 4M).'],
-    },
+    ch: 'The Last Lesson (Alphonse Daudet)',
+    text: '"My children, this is the last lesson I shall give you. The order has come from Berlin to teach only German in the schools of Alsace and Lorraine. The new master comes tomorrow."',
+    qs: [
+      ['Author of "The Last Lesson":', ['Alphonse Daudet', 'Anees Jung', 'Louis Fischer', 'William Douglas'], 'Alphonse Daudet.'],
+      ['Why were village elders on the back benches?', ['To honour M. Hamel’s 40 years of service and mourn neglecting French', 'To supervise exams', 'To learn German', 'To meet Prussian officers'], 'To thank M. Hamel and honour their mother tongue.'],
+      ['How does M. Hamel describe French?', ['Most beautiful, clearest, and most logical language', 'Difficult dialect', 'Outdated script', 'Secondary tongue'], 'Most beautiful, clearest, and most logical language.'],
+      ['Why had the order come from Berlin?', 'Prussia defeated France (1870–71) and annexed Alsace and Lorraine.'],
+      ['What did M. Hamel write on the blackboard at the end?', 'Vive La France!'],
+      ['How did these words strike Franz?', 'Like a thunderclap, filling him with sudden regret for procrastinating.'],
+    ],
   },
   {
-    chapter: 'Creative Writing - Notice',
-    pyqTag: 'CBSE 2024, 2022 (Repeated 4x)',
-    type: 'short',
-    marks: 4,
-    primary: {
-      prompt:
-        'As Sports Captain of St. Xavier’s School, draft a Notice (50 words) inviting entries for Annual Athletics Meet trials.',
-      solution: `[Boxed Format]\nST. XAVIER’S SCHOOL\nNOTICE\n05 November 2025\nTRIALS FOR ANNUAL ATHLETICS MEET\nSelection trials for Track & Field events for the Annual Athletics Meet will be held on 12 November 2025 from 3:00 p.m. at the School Sports Ground. Interested students of Classes IX–XII should submit their names to the PE Department by 9 November.\nKabir Mehta\n(Sports Captain)`,
-      markingPoints: ['Format: 1M | Content: 2M | Expression: 1M (Total 4M).'],
-    },
-  },
-];
-
-const ENG_WRITING_Q4_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Creative Writing - Invitation & Reply',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 5x)',
-    type: 'short',
-    marks: 4,
-    primary: {
-      prompt:
-        'Draft a formal printed card Invitation on behalf of Principal, Delhi Public School, Noida, inviting parents to the Annual Prize Distribution Function (50 words).',
-      solution: `[Boxed Card Format, Third Person]\nThe Principal, Staff and Students of\nDELHI PUBLIC SCHOOL, NOIDA\ncordially invite you to their\nANNUAL PRIZE DISTRIBUTION FUNCTION\non Saturday, 22 November 2025 at 5:00 p.m.\nin the School Auditorium.\nSh. R.N. Verma (IAS) has kindly consented to be the Chief Guest.\nRSVP: Principal (0120-245XXXX) | Entry by Card Only.`,
-      markingPoints: [
-        'Format (1 mark): Box, Card layout, RSVP.',
-        'Content (2 marks): Host, Occasion, Date/Time/Venue, Chief Guest.',
-        'Expression (1 mark): Formal third-person phrasing.',
-      ],
-    },
-    orChoice: {
-      prompt:
-        'You are Dr. Neha Verma. You have been invited as Chief Guest at a Science Exhibition at Vidya Mandir School, but cannot attend due to an urgent medical conference. Write a formal reply declining the invitation (50 words).',
-      solution: `B-42, Vasant Vihar\nNew Delhi\n10 November 2025\n\nDear Principal,\nThank you for your gracious invitation to preside as Chief Guest at the Science Exhibition on 18 November 2025. However, I regret my inability to attend due to an unavoidable national medical conference in Mumbai. I extend my best wishes for a grand event.\nYours sincerely,\nDr. Neha Verma`,
-      markingPoints: ['Format: 1M | Content (Thanks + Regret + Specific Reason): 2M | Expression: 1M.'],
-    },
-  },
-];
-
-const ENG_WRITING_Q5_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Creative Writing - Letter to Editor / Job Application',
-    pyqTag: 'CBSE 2024, 2023, 2019 (Guaranteed 5M PYQ)',
-    type: 'long',
-    marks: 5,
-    primary: {
-      prompt:
-        'You are Rohan/Roshni of 14, Mall Road, Shimla. Write a Letter to the Editor of a national daily expressing concern over rising screen addiction and sleep deprivation among teenagers and suggesting practical remedies (120–150 words).',
-      solution: `14, Mall Road\nShimla\n\n12 November 2025\n\nThe Editor\nThe Hindustan Times\nNew Delhi\n\nSubject: Growing Screen Addiction and Sleep Deprivation Among Teenagers\n\nSir/Madam,\nThrough the columns of your esteemed newspaper, I wish to draw attention to the alarming rise in late-night smartphone usage among adolescents. Blue-light exposure and compulsive scrolling have severely disrupted teenage sleep cycles, causing daytime fatigue, anxiety, and declining academic concentration.\n\nWhile digital literacy is vital, unchecked screen time must be curbed. Parents should enforce device-free dining and bedroom zones after 10 p.m., while schools must promote outdoor sports, peer clubs, and digital wellness workshops. Collective vigilance can help youth reclaim healthy sleep and balanced lives.\n\nYours sincerely,\nRohan`,
-      markingPoints: [
-        'Format (1 mark): Sender address, Date, Receiver, Subject, Salutation, Sign-off.',
-        'Content (2 marks): Problem causes, impacts, and 2–3 constructive suggestions.',
-        'Expression & Accuracy (2 marks): Coherence, formal register, 120–150 words.',
-      ],
-    },
-    orChoice: {
-      prompt:
-        'You are Aman/Aditi, B.Com (Hons.), applying for the post of "Accounts Executive" advertised by Horizon Enterprises, Gurugram. Write a formal Job Application with Bio-data (120–150 words).',
-      solution: `Cover Letter (Formal) + Bio-data Box containing: Name, Father's Name, DOB, Address, Contact, Educational Qualifications (10th, 12th, B.Com Hons. with %), Experience (2 yrs at ABC Associates), Skills (Tally Prime, GST, Excel), Languages Known, References (2 names), Declaration & Signature.`,
-      markingPoints: ['Format (1M) | Content incl. Complete Bio-data (2M) | Expression (2M).'],
-    },
-  },
-];
-
-const ENG_WRITING_Q6_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Creative Writing - Article / Report',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Guaranteed 5M PYQ)',
-    type: 'long',
-    marks: 5,
-    primary: {
-      prompt:
-        'Write an Article in 120–150 words on "Empowering Girls Through Vocational & Digital Education" for your school magazine. You are Priya/Pranav.',
-      solution: `EMPOWERING GIRLS THROUGH VOCATIONAL & DIGITAL EDUCATION\nBy Priya\n\nTrue national progress remains incomplete unless every girl has access not only to foundational schooling but also to market-ready vocational and digital skills. While enrolment in primary schools has improved significantly, many young women still face barriers when transitioning to financially independent careers.\n\nIntegrating coding, financial literacy, e-commerce, and technical trades into secondary curricula equips girls to participate confidently in the modern economy—even from semi-urban and rural homes. Equally vital are safe transport, scholarships, and mentorship networks. When a girl acquires digital and vocational fluency, she transforms not merely her own livelihood, but the health and aspiration of an entire community.`,
-      markingPoints: [
-        'Format (1 mark): Catchy Title + Byline.',
-        'Content (2 marks): Current context, benefits of vocational/digital skills, actionable steps.',
-        'Expression (2 marks): Cohesive paragraphs, fluent vocabulary.',
-      ],
-    },
-    orChoice: {
-      prompt:
-        'Your school recently organised a Mega Blood Donation & Health Camp. As Student Editor, write a Report in 120–150 words for the school newsletter.',
-      solution: `MEGA BLOOD DONATION & HEALTH CAMP ORGANISED\nBy Pranav, Student Editor\nNew Delhi, 18 October 2025: Greenwoods Senior Secondary School, in collaboration with the Indian Red Cross Society, organised a Blood Donation and Free Health Check-up Camp in the school gymnasium from 9:00 a.m. to 3:00 p.m. Over 180 parents, teachers, and alumni volunteered after thorough haemoglobin screening by a team of six doctors. Refreshments and donor certificates were provided, and Class XII NSS volunteers managed registration smoothly. The Principal thanked all donors for upholding civic compassion.`,
-      markingPoints: ['Format (Headline, Byline, Date/Place): 1M | Content (Past tense, factual 5Ws): 2M | Expression: 2M.'],
-    },
-  },
-];
-
-const ENG_POETRY_EXTRACT_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Flamingo Poetry - My Mother at Sixty-Six',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 5x)',
-    type: 'case',
-    marks: 6,
-    primary: {
-      prompt: 'Read the poetry extract below and answer the six questions (1 mark each):',
-      contextBox: `"Driving from my parent’s home to Cochin last Friday morning, I saw my mother, beside me,\ndoze, open mouthed, her face ashen like that of a corpse and realised with pain\nthat she was as old as she looked but soon put that thought away, and looked out at Young Trees sprinting, the merry children spilling out of their homes..."`,
-      subQuestions: [
-        { id: 'pe1-1', label: '(i)', prompt: 'Identify the poetic device in "her face ashen like that of a corpse".', marks: 1, options: ['Simile', 'Metaphor', 'Oxymoron', 'Alliteration'], correctOptionIndex: 0, answer: 'Simile.' },
-        { id: 'pe1-2', label: '(ii)', prompt: 'Why did the poet look out at "Young Trees sprinting"?', marks: 1, options: ['To distract herself from the painful thought of her mother’s mortality', 'To check the road route', 'To admire autumn colours', 'To race the car'], correctOptionIndex: 0, answer: 'To push away the painful thought of her ageing mother.' },
-        { id: 'pe1-3', label: '(iii)', prompt: 'What contrast is created by "Young Trees sprinting" and "merry children"?', marks: 1, answer: 'Youthful energy, vitality, and motion contrasted with the mother’s pale, passive old age.' },
-        { id: 'pe1-4', label: '(iv)', prompt: 'Name the poet of these lines.', marks: 1, options: ['Kamala Das', 'Pablo Neruda', 'Adrienne Rich', 'John Keats'], correctOptionIndex: 0, answer: 'Kamala Das.' },
-        { id: 'pe1-5', label: '(v)', prompt: 'What does "ashen" convey about the mother’s face?', marks: 1, answer: 'Pale, lifeless, and drained of colour like ash.' },
-        { id: 'pe1-6', label: '(vi)', prompt: 'Identify the literary device in "Young Trees sprinting".', marks: 1, options: ['Personification', 'Hyperbole', 'Pun', 'Onomatopoeia'], correctOptionIndex: 0, answer: 'Personification (trees described as sprinting).' },
-      ],
-      solution: '6 × 1 = 6 Marks for accurate poetic comprehension & literary devices.',
-      markingPoints: ['1 mark per sub-question (6 × 1 = 6 marks).'],
-    },
+    ch: 'Lost Spring (Anees Jung)',
+    text: '"Food is more important for survival than an identity. If at the end of the day we can feed our families and go to bed without an aching stomach, we would rather live here than in the fields that gave us no grain."',
+    qs: [
+      ['Who gave this explanation to Anees Jung?', ['Women from Seemapuri ragpicker families', 'Firozabad glassmakers', 'Tea-stall owners', 'Factory managers'], 'Seemapuri women living in tattered saris.'],
+      ['What does "identity" refer to here?', ['Ration cards permitting voting & grain vs barren village lands', 'School uniforms', 'Passports', 'Bank loans'], 'Ration cards enabling survival in Delhi rather than starving in Dhaka fields.'],
+      ['Author of "Lost Spring":', ['Anees Jung', 'Selma Lagerlöf', 'Louis Fischer', 'A.R. Barton'], 'Anees Jung.'],
+      ['Irony in Saheb-e-Alam’s name:', ['Means "Lord of the Universe" while he scrounges garbage barefoot', 'He owns a palace', 'He teaches English', 'He drives cars'], 'Means Lord of the Universe yet he is a poor ragpicker.'],
+      ['What does garbage mean to children vs elders in Seemapuri?', 'For elders it is daily survival (bread/roof); for children it is wrapped in wonder (finding a rupee).'],
+      ['Who dared to break the cycle in Firozabad?', 'Mukesh, who insisted on becoming a motor mechanic.'],
+    ],
   },
   {
-    chapter: 'Flamingo Poetry - Keeping Quiet',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 4x)',
-    type: 'case',
-    marks: 6,
-    primary: {
-      prompt: 'Read the extract from "Keeping Quiet" and answer the six questions:',
-      contextBox: `"What I want should not be confused with total inactivity.\nLife is what it is about; I want no truck with death.\nIf we were not so single-minded about keeping our lives moving,\nand for once could do nothing, perhaps a huge silence might interrupt this sadness..."`,
-      subQuestions: [
-        { id: 'pe2-1', label: '(i)', prompt: 'What does "I want no truck with death" mean?', marks: 1, options: ['The poet does not advocate death or total passivity', 'He dislikes heavy vehicles', 'He supports wars', 'He fears silence'], correctOptionIndex: 0, answer: 'He clarifies that stillness is not death or lifelessness.' },
-        { id: 'pe2-2', label: '(ii)', prompt: 'What is the "sadness" Neruda refers to?', marks: 1, answer: 'The sadness of never understanding ourselves and threatening ourselves with death/wars.' },
-        { id: 'pe2-3', label: '(iii)', prompt: 'What makes humans "single-minded"?', marks: 1, answer: 'Blind obsession with relentless activity and material progress.' },
-        { id: 'pe2-4', label: '(iv)', prompt: 'Name the poet.', marks: 1, options: ['Pablo Neruda', 'Robert Frost', 'Stephen Spender', 'John Keats'], correctOptionIndex: 0, answer: 'Pablo Neruda.' },
-        { id: 'pe2-5', label: '(v)', prompt: 'How is "total inactivity" different from the stillness Neruda recommends?', marks: 1, answer: 'Total inactivity equals death, whereas Neruda recommends mindful introspection and quiet renewal.' },
-        { id: 'pe2-6', label: '(vi)', prompt: 'Which image later in the poem shows that apparent stillness holds hidden life?', marks: 1, options: ['The Earth under winter/seed dormancy', 'A burning forest', 'A broken clock', 'A stormy sea'], correctOptionIndex: 0, answer: 'The Earth—when everything seems dead in winter, life silently prepares to sprout.' },
-      ],
-      solution: '6 × 1 = 6 Marks Marking Scheme.',
-      markingPoints: ['1 mark per sub-question (6 × 1 = 6 marks).'],
-    },
-  },
-];
-
-const ENG_VISTAS_EXTRACT_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Vistas - The Third Level',
-    pyqTag: 'CBSE 2024, 2023, 2021 (Repeated 4x)',
-    type: 'case',
-    marks: 4,
-    primary: {
-      prompt: 'Read the extract from *Vistas* and answer the four questions (1 mark each):',
-      contextBox: `"Have you ever been there? It’s a wonderful town still, with big old frame houses, huge lawns, and tremendous trees whose branches meet overhead and roof the streets. And in 1894, summer evenings were twice as long, and people sat out on their lawns..."`,
-      subQuestions: [
-        { id: 've1-1', label: '(i)', prompt: 'Which town is Charley describing here?', marks: 1, options: ['Galesburg, Illinois', 'New Haven', 'London', 'Boston'], correctOptionIndex: 0, answer: 'Galesburg, Illinois.' },
-        { id: 've1-2', label: '(ii)', prompt: 'Why did Charley long to buy tickets to 1894 Galesburg?', marks: 1, answer: 'To escape the insecurity, fear, war, and stress of modern life.' },
-        { id: 've1-3', label: '(iii)', prompt: 'What prevented him from buying the tickets at the Third Level counter?', marks: 1, answer: 'His modern currency bills were rejected by the clerk as fake.' },
-        { id: 've1-4', label: '(iv)', prompt: 'Who wrote "The Third Level"?', marks: 1, options: ['Jack Finney', 'Kalki', 'Pearl S. Buck', 'Susan Hill'], correctOptionIndex: 0, answer: 'Jack Finney.' },
-      ],
-      solution: '4 × 1 = 4 Marks.',
-      markingPoints: ['1 mark per sub-question (4 × 1 = 4 marks).'],
-    },
+    ch: 'Deep Water (William Douglas)',
+    text: '"I struck at the water as I went down, expending my strength as one in a nightmare fights an irresistible force. I had lost all my breath. My lungs ached, my head throbbed."',
+    qs: [
+      ['Where did this near-drowning incident occur?', ['YMCA swimming pool in Yakima', 'Warm Lake', 'Lake Wentworth', 'Pacific Ocean'], 'YMCA pool.'],
+      ['Author of "Deep Water":', ['William Douglas', 'Louis Fischer', 'Asokamitran', 'Christopher Silvester'], 'William Douglas.'],
+      ['Who tossed Douglas into the deep end?', ['A big bruiser of a boy (~18 years old)', 'His swimming coach', 'His father', 'A lifeguard'], 'An eighteen-year-old bully.'],
+      ['Famous quote Douglas links his recovery to:', ['"All we have to fear is fear itself" (Roosevelt)', '"Keep moving"', '"Look before you leap"', '"Time heals all"'], 'All we have to fear is fear itself.'],
+      ['How did Douglas plan to save himself while sinking?', 'To hit bottom, make a big spring upward like a cork, lie flat, and paddle to the edge.'],
+      ['How did he finally confirm his fear was gone?', 'By swimming solo across Lake Wentworth and Warm Lake.'],
+    ],
   },
   {
-    chapter: 'Vistas - The Tiger King',
-    pyqTag: 'CBSE 2024, 2022 (Repeated 3x)',
-    type: 'case',
-    marks: 4,
-    primary: {
-      prompt: 'Read the extract from *The Tiger King* and answer the four questions:',
-      contextBox: `"The Maharaja sank into gloom. But soon came the happy news which dispelled that gloom. In his own state sheep began to disappear frequently from a hillside village. It was first ascertained that this was not the work of Khader Mian Saheb or Virasami Naicker..."`,
-      subQuestions: [
-        { id: 've2-1', label: '(i)', prompt: 'Why had the Maharaja sunk into gloom earlier?', marks: 1, answer: 'He had killed 99 tigers and needed just one more tiger to reach 100, yet none could be found.' },
-        { id: 've2-2', label: '(ii)', prompt: 'What did the disappearance of sheep suggest?', marks: 1, answer: 'That a tiger was actively roaming near the hillside village.' },
-        { id: 've2-3', label: '(iii)', prompt: 'Why were Khader Mian Saheb and Virasami Naicker ruled out?', marks: 1, answer: 'Both were famed for swallowing sheep whole—meaning it had to be a tiger!' },
-        { id: 've2-4', label: '(iv)', prompt: 'What literary tone dominates Kalki’s story?', marks: 1, options: ['Satire and dramatic irony', 'Pure tragedy', 'Scientific realism', 'Pastoral romance'], correctOptionIndex: 0, answer: 'Satire and dramatic irony.' },
-      ],
-      solution: '4 × 1 = 4 Marks.',
-      markingPoints: ['1 mark per sub-question.'],
-    },
-  },
-];
-
-const ENG_FLAMINGO_PROSE_EXTRACT_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Flamingo Prose - The Last Lesson',
-    pyqTag: 'CBSE 2024, 2023, 2019 (Repeated 5x)',
-    type: 'case',
-    marks: 6,
-    primary: {
-      prompt: 'Read the extract from *The Last Lesson* and answer the six questions:',
-      contextBox: `"My children, this is the last lesson I shall give you. The order has come from Berlin to teach only German in the schools of Alsace and Lorraine. The new master comes tomorrow. This is your last French lesson. I want you to be very attentive."`,
-      subQuestions: [
-        { id: 'fp1-1', label: '(i)', prompt: 'Who is the speaker and how did these words strike Franz?', marks: 1, answer: 'M. Hamel; the words felt like a thunderclap to Franz.' },
-        { id: 'fp1-2', label: '(ii)', prompt: 'Why had the order come from Berlin?', marks: 1, answer: 'Prussia had defeated France in the Franco-Prussian War (1870–71) and annexed Alsace and Lorraine.' },
-        { id: 'fp1-3', label: '(iii)', prompt: 'What regret did Franz immediately feel?', marks: 1, answer: 'Regret for procrastinating his French lessons and chasing birds’ eggs instead of learning.' },
-        { id: 'fp1-4', label: '(iv)', prompt: 'Why were village elders sitting on the back benches?', marks: 1, options: ['To thank M. Hamel for 40 years of service and honour their mother tongue', 'To supervise Franz', 'To learn German', 'To protest against the mayor'], correctOptionIndex: 0, answer: 'To pay respect to M. Hamel and express sorrow for neglecting school.' },
-        { id: 'fp1-5', label: '(v)', prompt: 'What does M. Hamel call the French language later in his lesson?', marks: 1, options: ['The most beautiful, clearest, and most logical language in the world', 'A dying dialect', 'Harder than German', 'Unnecessary for farmers'], correctOptionIndex: 0, answer: 'The most beautiful, clearest, and most logical language.' },
-        { id: 'fp1-6', label: '(vi)', prompt: 'Author of "The Last Lesson" is:', marks: 1, options: ['Alphonse Daudet', 'Anees Jung', 'Selma Lagerlöf', 'Louis Fischer'], correctOptionIndex: 0, answer: 'Alphonse Daudet.' },
-      ],
-      solution: '6 × 1 = 6 Marks.',
-      markingPoints: ['1 mark per sub-question (6 × 1 = 6 marks).'],
-    },
+    ch: 'The Rattrap (Selma Lagerlöf)',
+    text: '"Since you have been so nice to me all day long, as if I was a captain, I want to be nice to you, in return, as if I was a real captain—for I do not want you to be embarrassed at this Christmas season by a thief."',
+    qs: [
+      ['Who is the speaker writing this note to?', ['Edla Willmansson', 'The Ironmaster', 'The Old Crofter', 'The Blacksmith'], 'Edla Willmansson.'],
+      ['Author of "The Rattrap":', ['Selma Lagerlöf', 'Anees Jung', 'Alphonse Daudet', 'Umberto Eco'], 'Selma Lagerlöf.'],
+      ['What did he leave behind inside the small rattrap?', ['Three wrinkled ten-kronor notes stolen from the crofter', 'A gold watch', 'A silver ring', 'Two train tickets'], 'The stolen 30 kronor to be returned to the crofter.'],
+      ['Why did Edla insist on letting the peddler stay even after learning his true identity?', ['She felt he deserved one day of peace and Christmas hospitality', 'She needed a factory worker', 'She wanted a reward', 'Her father ordered her'], 'Compassion to give a chased wanderer one day of peace.'],
+      ['What metaphor shaped the peddler’s worldview?', 'The whole world is a giant rattrap baiting humans with riches and joys.'],
+      ['How did he sign the letter?', '"Captain von Stahle".'],
+    ],
   },
   {
-    chapter: 'Flamingo Prose - Indigo',
-    pyqTag: 'CBSE 2024, 2022, 2020 (Repeated 4x)',
-    type: 'case',
-    marks: 6,
-    primary: {
-      prompt: 'Read the extract from *Indigo* and answer the six questions:',
-      contextBox: `"They thought he would demand repayment in full of the money which they had illegally and deceitfully extorted from the sharecroppers. He asked only 50 per cent. 'There he seemed adamant,' writes Reverend J.Z. Hodge... Thinking probably that he would not give way, the representative of the planters offered to refund to the extent of 25 per cent, and to his amazement Mr. Gandhi took him at his word..."`,
-      subQuestions: [
-        { id: 'fp2-1', label: '(i)', prompt: 'Why did Gandhi agree to just a 25% refund from British planters?', marks: 1, answer: 'Because the amount of refund mattered less than the fact that landlords had been forced to surrender part of their money and prestige.' },
-        { id: 'fp2-2', label: '(ii)', prompt: 'Who was the peasant who brought Gandhi to Champaran?', marks: 1, options: ['Rajkumar Shukla', 'Shukla Prasad', 'Motihari Singh', 'J.B. Kripalani'], correctOptionIndex: 0, answer: 'Rajkumar Shukla.' },
-        { id: 'fp2-3', label: '(iii)', prompt: 'What percentage of land were Champaran sharecroppers forced to plant with indigo?', marks: 1, options: ['15%', '25%', '50%', '10%'], correctOptionIndex: 0, answer: '15% (Tinkathia system).' },
-        { id: 'fp2-4', label: '(iv)', prompt: 'What long-term impact did the settlement have on Champaran peasants?', marks: 1, answer: 'They gained courage, realised they had rights and defenders, and soon landlords abandoned the estates.' },
-        { id: 'fp2-5', label: '(v)', prompt: 'Why did synthetic indigo trigger the crisis?', marks: 1, answer: 'Germany developed synthetic indigo, making natural indigo unprofitable, so planters demanded compensation to release peasants.' },
-        { id: 'fp2-6', label: '(vi)', prompt: 'Author of "Indigo" is:', marks: 1, options: ['Louis Fischer', 'William Douglas', 'Asokamitran', 'A.R. Barton'], correctOptionIndex: 0, answer: 'Louis Fischer.' },
-      ],
-      solution: '6 × 1 = 6 Marks.',
-      markingPoints: ['1 mark per sub-question (6 × 1 = 6 marks).'],
-    },
-  },
-];
-
-const ENG_Q10_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Flamingo Short Answers (5 × 2 = 10M)',
-    pyqTag: 'CBSE 2024, 2023, 2019 (Most Repeated PYQs)',
-    type: 'short',
-    marks: 10,
-    primary: {
-      prompt: 'Answer ANY FIVE of the following six questions in 40–50 words each (2 marks each):',
-      subQuestions: [
-        {
-          id: 'fl-s1',
-          label: '(i)',
-          prompt: 'Why did the peddler sign himself as "Captain von Stahle" at the end of *The Rattrap*?',
-          marks: 2,
-          answer: 'Edla Willmansson treated him with the dignity and respect due to a real Captain despite knowing the truth. Her kindness awakened his conscience, giving him the strength to raise himself to that noble status.',
-        },
-        {
-          id: 'fl-s2',
-          label: '(ii)',
-          prompt: 'How did Douglas finally conquer his old terror of water in *Deep Water*?',
-          marks: 2,
-          answer: 'After methodical training with an instructor, Douglas tested himself by swimming across Lake Wentworth and Warm Lake alone, laughing at the residual fear ("Well, Mr. Terror, what do you think you can do to me?").',
-        },
-        {
-          id: 'fl-s3',
-          label: '(iii)',
-          prompt: 'Explain the irony in Saheb-e-Alam’s name in *Lost Spring*.',
-          marks: 2,
-          answer: '"Saheb-e-Alam" means Lord of the Universe, yet ironically the barefoot ragpicker scours Delhi garbage heaps for survival and loses even his carefree freedom upon taking a tea-stall job.',
-        },
-        {
-          id: 'fl-s4',
-          label: '(iv)',
-          prompt: 'What does Keats mean by "A thing of beauty is a joy forever"?',
-          marks: 2,
-          answer: 'Its loveliness never fades into nothingness; instead, beauty offers an eternal quiet bower, sweet dreams, and a flowery band binding us to Earth despite gloom and suffering.',
-        },
-        {
-          id: 'fl-s5',
-          label: '(v)',
-          prompt: 'What was "the childish longing" referred to in Robert Frost’s *A Roadside Stand*?',
-          marks: 2,
-          answer: 'The rural stand-owners’ futile, childlike hope that a passing city car would stop to buy their wild berries or squash and bring some city cash into their lives.',
-        },
-        {
-          id: 'fl-s6',
-          label: '(vi)',
-          prompt: 'Why did Aunt Jennifer’s fingers "flutter through her wool"?',
-          marks: 2,
-          answer: 'Her hands trembled due to lifelong fear, emotional trauma, and the heavy burden of Uncle’s wedding band in an oppressive marriage.',
-        },
-      ],
-      solution: '5 × 2 = 10 Marks (1 mark Content + 1 mark Expression per question).',
-      markingPoints: ['2 marks for each of any 5 correctly answered questions (5 × 2 = 10 marks).'],
-    },
-  },
-  {
-    chapter: 'Flamingo Short Answers (5 × 2 = 10M)',
-    pyqTag: 'CBSE 2024, 2022, 2020 (Most Repeated PYQs)',
-    type: 'short',
-    marks: 10,
-    primary: {
-      prompt: 'Answer ANY FIVE of the following six questions in 40–50 words each (2 marks each):',
-      subQuestions: [
-        {
-          id: 'fl2-s1',
-          label: '(i)',
-          prompt: 'Why did Franz think M. Hamel’s iron ruler was "cranky" earlier, and how did his view change on the last day?',
-          marks: 2,
-          answer: 'Earlier Franz feared M. Hamel’s strictness and iron ruler; on the last day, seeing M. Hamel’s dignity and quiet sorrow over losing French, Franz forgot his ruler and felt deep respect and empathy.',
-        },
-        {
-          id: 'fl2-s2',
-          label: '(ii)',
-          prompt: 'Why did Umberto Eco prefer calling himself an academic scholar who writes novels on Sundays (*The Interview*)?',
-          marks: 2,
-          answer: 'Eco identified primarily as a university professor and scholar of semiotics, writing fiction only in spare moments ("interstices") to reach a wider audience.',
-        },
-        {
-          id: 'fl2-s3',
-          label: '(iii)',
-          prompt: 'What made Kothamangalam Subbu indispensable at Gemini Studios (*Poets and Pancakes*)?',
-          marks: 2,
-          answer: 'Subbu was cheerful, loyal, endlessly resourceful in filmmaking ideas, a gifted poet, and an accomplished actor who effortlessly solved the Boss’s creative hurdles.',
-        },
-        {
-          id: 'fl2-s4',
-          label: '(iv)',
-          prompt: 'Why did Sophie choose her brother Geoff as the confidant for her secret about Danny Casey (*Going Places*)?',
-          marks: 2,
-          answer: 'Geoff’s quiet reserve symbolised an exotic, unknown adult world beyond Sophie’s dull home, and she trusted him not to mock or dismiss her dreams immediately.',
-        },
-        {
-          id: 'fl2-s5',
-          label: '(v)',
-          prompt: 'What does Kamala Das’s parting smile at the airport signify (*My Mother at Sixty-Six*)?',
-          marks: 2,
-          answer: 'Her repeated smile hides her agonising fear of losing her frail mother forever, offering reassurance and hope ("See you soon, Amma") even amidst silent grief.',
-        },
-        {
-          id: 'fl2-s6',
-          label: '(vi)',
-          prompt: 'How do Aunt Jennifer’s embroidered tigers differ from Aunt Jennifer herself?',
-          marks: 2,
-          answer: 'Aunt Jennifer is timid, terrified, and trapped in patriarchal constraints, whereas her prancing tigers are fearless, proud, chivalric, and immortalised in art.',
-        },
-      ],
-      solution: '5 × 2 = 10 Marks.',
-      markingPoints: ['2 marks for each of any 5 correctly answered questions (5 × 2 = 10 marks).'],
-    },
-  },
-];
-
-const ENG_Q11_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Vistas Short Answers (2 × 2 = 4M)',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Most Repeated PYQs)',
-    type: 'short',
-    marks: 4,
-    primary: {
-      prompt: 'Answer ANY TWO of the following three questions in 40–50 words each (2 marks each):',
-      subQuestions: [
-        {
-          id: 'vi-s1',
-          label: '(i)',
-          prompt: 'Why is Antarctica the ideal place to study Earth’s past, present, and future (*Journey to the End of the Earth*)?',
-          marks: 2,
-          answer: 'Its untouched ice-cores hold half-million-year-old carbon records of past climates, its collapsing ice shelves reveal present warming, and its simple ecosystem demonstrates how tiny shifts cascade globally.',
-        },
-        {
-          id: 'vi-s2',
-          label: '(ii)',
-          prompt: 'What dilemma did Dr. Sadao face on finding the wounded American prisoner of war (*The Enemy*)?',
-          marks: 2,
-          answer: 'As a patriotic Japanese citizen during wartime, he was duty-bound to hand the enemy soldier over; as a doctor sworn to save lives, he could not leave a bleeding man to die.',
-        },
-        {
-          id: 'vi-s3',
-          label: '(iii)',
-          prompt: 'How did Mr. Lamb transform Derry’s bitter attitude toward life (*On the Face of It*)?',
-          marks: 2,
-          answer: 'Mr. Lamb, himself having a tin leg, never pitied Derry. Through his garden metaphor (weeds vs flowers) and open friendship, he taught Derry to stop fearing others’ stares and embrace the world.',
-        },
-      ],
-      solution: '2 × 2 = 4 Marks.',
-      markingPoints: ['2 marks for each of any 2 answers (2 × 2 = 4 marks).'],
-    },
-  },
-  {
-    chapter: 'Vistas Short Answers (2 × 2 = 4M)',
-    pyqTag: 'CBSE 2024, 2023, 2021 (Most Repeated PYQs)',
-    type: 'short',
-    marks: 4,
-    primary: {
-      prompt: 'Answer ANY TWO of the following three questions in 40–50 words each (2 marks each):',
-      subQuestions: [
-        {
-          id: 'vi2-s1',
-          label: '(i)',
-          prompt: 'What was Sam’s letter inside Charley’s grandfather’s first-day cover (*The Third Level*)?',
-          marks: 2,
-          answer: 'Sam, Charley’s psychiatrist friend, wrote from 1894 Galesburg confirming the Third Level was real and urging Charley and Louisa to keep looking for it.',
-        },
-        {
-          id: 'vi2-s2',
-          label: '(ii)',
-          prompt: 'How did the General react when Dr. Sadao confessed about sheltering the American POW?',
-          marks: 2,
-          answer: 'Selfishly reliant on Sadao’s surgical skill for his own health, the General promised to send private assassins to kill the soldier silently, though he later forgot due to illness.',
-        },
-        {
-          id: 'vi2-s3',
-          label: '(iii)',
-          prompt: 'Why did the Maharaja’s Dewan secretly arrange an old tiger from People’s Park in Madras (*The Tiger King*)?',
-          marks: 2,
-          answer: 'Fearing he would lose his job when the angry King doubled land taxes after failing to find the 100th tiger, the Dewan brought a docile old tiger and released it in the forest.',
-        },
-      ],
-      solution: '2 × 2 = 4 Marks.',
-      markingPoints: ['2 marks for each of any 2 answers (2 × 2 = 4 marks).'],
-    },
-  },
-];
-
-const ENG_Q12_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Flamingo Long Answer (5M)',
-    pyqTag: 'CBSE 2024, 2023, 2020 (Repeated 5x)',
-    type: 'long',
-    marks: 5,
-    primary: {
-      prompt:
-        '"Freedom from fear is more important than legal justice for the poor." Discuss how Gandhi’s Champaran episode (*Indigo*) and Mukesh’s resolve (*Lost Spring*) reflect the importance of courage in breaking exploitation (120–150 words).',
-      solution: `In *Indigo*, Gandhi realised that courts offered little relief to terror-stricken sharecroppers; the real victory in Champaran was liberating peasants from fear of British planters. Similarly, in *Lost Spring*, Firozabad’s bangle-makers remain trapped in a vicious nexus of sahukars, middlemen, and policemen because they fear organising a cooperative. Yet Mukesh dares to dream of becoming a motor mechanic—breaking generational fatalism. Together, both texts prove that dignity and justice begin only when the oppressed shed fear and assert agency.`,
-      markingPoints: [
-        'Content (3 marks): Textual links to Champaran fearlessness & Mukesh’s grit.',
-        'Expression & Coherence (2 marks): Organised 120–150 word response.',
-      ],
-    },
-    orChoice: {
-      prompt:
-        'Compare how Sophie (*Going Places*) and the peddler (*The Rattrap*) deal with harsh reality versus daydreaming/illusion (120–150 words).',
-      solution: `Sophie escapes her cramped working-class life into glamorous fantasies of owning a boutique and meeting Danny Casey, never confronting her father’s pragmatism or brother Geoff’s silence, leading to inevitable heartbreak. Conversely, the peddler initially views the world cynically as a giant rattrap baiting people with riches—until Edla’s genuine compassion anchors him back into reality and moral redemption.`,
-      markingPoints: ['Content: 3M | Expression: 2M (Total 5M).'],
-    },
-  },
-  {
-    chapter: 'Flamingo Long Answer (5M)',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 4x)',
-    type: 'long',
-    marks: 5,
-    primary: {
-      prompt:
-        'How does William Douglas’s journey in *Deep Water* illustrate the maxim "All we have to fear is fear itself"? Connect it with M. Hamel’s parting message in *The Last Lesson* about holding fast to what matters (120–150 words).',
-      solution: `William Douglas’s near-drowning at the YMCA pool left him paralysed by an irrational terror of water that robbed him of joy for years. Through patient instruction, persistence, and deliberate confrontation at Lake Wentworth, he proved that fear survives only until confronted head-on. Similarly, in *The Last Lesson*, M. Hamel urges the people of Alsace to overcome complacency and hold fast to their native language—the key to their prison. Both texts affirm that inner resolve conquers despair and restores human dignity.`,
-      markingPoints: ['Content: 3M | Expression: 2M (Total 5M).'],
-    },
-  },
-];
-
-const ENG_Q13_POOL: PoolQuestion[] = [
-  {
-    chapter: 'Vistas Long Answer (5M)',
-    pyqTag: 'CBSE 2024, 2022, 2019 (Repeated 5x)',
-    type: 'long',
-    marks: 5,
-    primary: {
-      prompt:
-        '"The Tiger King’s obsession to defeat destiny becomes the very instrument of his doom." Comment on Kalki’s use of dramatic irony and satire on blind power (120–150 words).',
-      solution: `Prophesied to die by the 100th tiger, the Maharaja banned tiger hunting in Pratibandapuram, bribed British officials with diamond rings, married purely for tiger-rich forests, and doubled taxes in fury. Ironically, his men secretly killed the 100th weak tiger after he missed it—leaving him falsely victorious. Days later, a sliver from a cheap wooden toy tiger pierced his hand and proved fatal. Through biting satire, Kalki exposes how autocratic rulers squander governance on vanity and cannot outsmart fate.`,
-      markingPoints: ['Content (3M): Irony of 100th wooden tiger + satire on governance | Expression (2M).'],
-    },
-    orChoice: {
-      prompt:
-        'Both Zitkala-Sa and Bama (*Memories of Childhood*) suffered humiliation as young girls, yet responded with defiance rather than defeat. Elaborate (120–150 words).',
-      solution: `Zitkala-Sa resisted forced cultural assimilation at Carlisle Indian School when her long shingled hair—a symbol of dignity—was cut; though overpowered physically, her spirit refused submission. Bama, shocked to discover untouchability in her Tamil village, channelled her anger into disciplined academic excellence following Annan’s advice ("Study with care... people will come to you"). Both memoirs celebrate education and self-respect as weapons against oppression.`,
-      markingPoints: ['Content: 3M | Expression: 2M (Total 5M).'],
-    },
-  },
-  {
-    chapter: 'Vistas Long Answer (5M)',
-    pyqTag: 'CBSE 2024, 2023, 2021 (Repeated 4x)',
-    type: 'long',
-    marks: 5,
-    primary: {
-      prompt:
-        '"Humanity rises above narrow national prejudices in times of crisis." Justify this statement with reference to Dr. Sadao and Hana in Pearl S. Buck’s *The Enemy* (120–150 words).',
-      solution: `Amidst fierce wartime hatred between Japan and the USA, Dr. Sadao and Hana find an injured American soldier washed ashore. Despite risking charges of treason and facing disapproval from their domestic servants who leave in protest, Hana washes the prisoner and Dr. Sadao performs an intricate surgery to extract the bullet. Ultimately, Sadao even arranges a boat, food, and flashlight for Tom’s safe escape. Buck demonstrates that medical ethics and universal human compassion transcend wartime boundaries.`,
-      markingPoints: ['Content (3M): Textual details of Sadao & Hana’s moral courage | Expression (2M).'],
-    },
+    ch: 'Indigo (Louis Fischer)',
+    text: '"Thinking probably that he would not give way, the representative of the planters offered to refund to the extent of 25 per cent, and to his amazement Mr. Gandhi took him at his word, thus breaking the deadlock."',
+    qs: [
+      ['Why did Gandhi accept only 25% refund?', ['Surrendering prestige and admitting wrongdoing mattered more than the money amount', 'Peasants refused 50%', 'Courts forced 25%', 'Indigo prices doubled'], 'Landlords had surrendered part of their money and prestige.'],
+      ['Who brought Gandhi to Champaran?', ['Rajkumar Shukla', 'J.B. Kripalani', 'Rajendra Prasad', 'C.F. Andrews'], 'Rajkumar Shukla.'],
+      ['Sharecropping arrangement forced on Champaran peasants:', ['15% land under indigo (Tinkathia)', '50% under rice', '10% under cotton', '25% under tea'], '15% of holdings planted with indigo.'],
+      ['Author of "Indigo":', ['Louis Fischer', 'William Douglas', 'Alphonse Daudet', 'A.R. Barton'], 'Louis Fischer.'],
+      ['Why did landlords demand compensation to release peasants?', 'Germany developed synthetic indigo, making natural indigo unprofitable.'],
+      ['What social uplift work did Gandhi organise in Champaran?', 'Primary schools in 6 villages, medical aid (castor oil, quinine, sulphur), and sanitation.'],
+    ],
   },
 ];
 
 export const ENGLISH_PAPERS: SamplePaper[] = PAPER_META_THEMES.map((meta, idx) => {
   const paperId = `eng-paper-${idx + 1}`;
-  const p1 = pickFromPool(ENG_PASSAGE1_POOL, 1, idx, 1)[0];
-  const p2 = pickFromPool(ENG_PASSAGE2_POOL, 1, idx, 1)[0];
-  const q3 = pickFromPool(ENG_WRITING_Q3_POOL, 1, idx, 1)[0];
-  const q4 = pickFromPool(ENG_WRITING_Q4_POOL, 1, idx, 1)[0];
-  const q5 = pickFromPool(ENG_WRITING_Q5_POOL, 1, idx, 1)[0];
-  const q6 = pickFromPool(ENG_WRITING_Q6_POOL, 1, idx, 1)[0];
-  const q7 = pickFromPool(ENG_POETRY_EXTRACT_POOL, 1, idx, 1)[0];
-  const q8 = pickFromPool(ENG_VISTAS_EXTRACT_POOL, 1, idx, 1)[0];
-  const q9 = pickFromPool(ENG_FLAMINGO_PROSE_EXTRACT_POOL, 1, idx, 1)[0];
-  const q10 = pickFromPool(ENG_Q10_POOL, 1, idx, 1)[0];
-  const q11 = pickFromPool(ENG_Q11_POOL, 1, idx, 1)[0];
-  const q12 = pickFromPool(ENG_Q12_POOL, 1, idx, 1)[0];
-  const q13 = pickFromPool(ENG_Q13_POOL, 1, idx, 1)[0];
+
+  const q1 = ENG_PASSAGE1_15[idx];
+  const q2 = ENG_PASSAGE2_15[idx];
+
+  const [nEvent, nRole, nOrg] = NOTICE_TOPICS_15[idx];
+  const q3: PoolQuestion = {
+    chapter: 'Creative Writing - Notice',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 4,
+    primary: {
+      prompt: `You are ${nRole} of ${nOrg}. Draft a Notice in about 50 words regarding: ${nEvent}. Include all necessary details (date, time, venue, contact).`,
+      solution: `[Boxed Notice Format]\n${nOrg.toUpperCase()}\nNOTICE\nDate: 15 October 2025\n${nEvent.toUpperCase()}\nAll concerned are informed about ${nEvent}. Interested participants may contact the undersigned with necessary details within 5 days.\nSignature\n(${nRole})`,
+      markingPoints: ['Format (Box, Authority, NOTICE, Date, Title, Sign): 1M | Content: 2M | Expression (50 words): 1M.'],
+    },
+  };
+
+  const [invEvent, invHost, invExtra] = INVITATION_TOPICS_15[idx];
+  const q4: PoolQuestion = {
+    chapter: 'Creative Writing - Invitation & Reply',
+    pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+    type: 'short',
+    marks: 4,
+    primary: {
+      prompt: `Draft ${invEvent} on behalf of ${invHost} (${invExtra}) in about 50 words.`,
+      solution: `Boxed formal card (third person) or formal/informal letter reply format including host, occasion, date, time, venue, RSVP, and exact purpose within 50 words.`,
+      markingPoints: ['Format: 1M | Content: 2M | Expression (50 words): 1M.'],
+    },
+  };
+
+  const [letTopic, letKind] = LETTER_TOPICS_15[idx];
+  const q5: PoolQuestion = {
+    chapter: 'Creative Writing - Letter / Job Application',
+    pyqTag: `CBSE 2024, 2023 (Paper ${idx + 1})`,
+    type: 'long',
+    marks: 5,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Write a ${letKind} (120–150 words) on: ${letTopic}. Invent necessary sender/receiver details.`,
+      solution: `Formal Letter Structure: Sender Address, Date, Receiver Address, Subject, Salutation, Body (Intro → Details/Bio-data → Actionable Conclusion), Complimentary Close & Signature.`,
+      markingPoints: ['Format: 1M | Content: 2M | Expression & Accuracy: 2M (Total 5M).'],
+    },
+  };
+
+  const [artTopic, artKind] = ARTICLE_TOPICS_15[idx];
+  const q6: PoolQuestion = {
+    chapter: 'Creative Writing - Article / Report',
+    pyqTag: `CBSE 2024, 2022 (Paper ${idx + 1})`,
+    type: 'long',
+    marks: 5,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Write a ${artKind} in 120–150 words on: "${artTopic}". Include a catchy title/headline and byline.`,
+      solution: `${artKind} Structure: Title/Headline + Byline${artKind === 'Report' ? ' + Place/Date' : ''}, cohesive 3-paragraph body covering context, key highlights/analysis, and concluding takeaway.`,
+      markingPoints: ['Format (Title & Byline): 1M | Content: 2M | Expression & Fluency: 2M.'],
+    },
+  };
+
+  const pExt = POETRY_EXTRACTS_5[idx % POETRY_EXTRACTS_5.length];
+  const pWave = idx < 5 ? '' : ` [Set ${idx + 1} Focus]`;
+  const q7: PoolQuestion = {
+    chapter: `Flamingo Poetry - ${pExt.poem}`,
+    pyqTag: `CBSE PYQ (Paper ${idx + 1} • 6M)`,
+    type: 'case',
+    marks: 6,
+    primary: {
+      prompt: `Read the poetry extract (${pExt.poem}${pWave}) and answer all six questions:`,
+      contextBox: pExt.text,
+      subQuestions: pExt.qs.map((item, j) => ({
+        id: `pe${idx}-${j}`,
+        label: `(${j + 1})`,
+        prompt: item[0] as string,
+        marks: 1,
+        options: Array.isArray(item[1]) ? (item[1] as string[]) : undefined,
+        correctOptionIndex: Array.isArray(item[1]) ? 0 : undefined,
+        answer: (Array.isArray(item[1]) ? item[2] : item[1]) as string,
+      })),
+      solution: `6 × 1 = 6 Marks for ${pExt.poem}.`,
+      markingPoints: ['1 mark per sub-question (6 × 1 = 6 marks).'],
+    },
+  };
+
+  const vExt = VISTAS_EXTRACTS_5[(idx + 1) % VISTAS_EXTRACTS_5.length];
+  const q8: PoolQuestion = {
+    chapter: `Vistas Extract - ${vExt.ch}`,
+    pyqTag: `CBSE PYQ (Paper ${idx + 1} • 4M)`,
+    type: 'case',
+    marks: 4,
+    primary: {
+      prompt: `Read the Vistas extract (${vExt.ch}${pWave}) and answer all four questions:`,
+      contextBox: vExt.text,
+      subQuestions: vExt.qs.map((item, j) => ({
+        id: `ve${idx}-${j}`,
+        label: `(${j + 1})`,
+        prompt: item[0] as string,
+        marks: 1,
+        options: Array.isArray(item[1]) ? (item[1] as string[]) : undefined,
+        correctOptionIndex: Array.isArray(item[1]) ? 0 : undefined,
+        answer: (Array.isArray(item[1]) ? item[2] : item[1]) as string,
+      })),
+      solution: `4 × 1 = 4 Marks for ${vExt.ch}.`,
+      markingPoints: ['1 mark per sub-question (4 × 1 = 4 marks).'],
+    },
+  };
+
+  const fpExt = FLAMINGO_PROSE_EXTRACTS_5[(idx + 2) % FLAMINGO_PROSE_EXTRACTS_5.length];
+  const q9: PoolQuestion = {
+    chapter: `Flamingo Prose - ${fpExt.ch}`,
+    pyqTag: `CBSE PYQ (Paper ${idx + 1} • 6M)`,
+    type: 'case',
+    marks: 6,
+    primary: {
+      prompt: `Read the Flamingo prose extract (${fpExt.ch}${pWave}) and answer all six questions:`,
+      contextBox: fpExt.text,
+      subQuestions: fpExt.qs.map((item, j) => ({
+        id: `fp${idx}-${j}`,
+        label: `(${j + 1})`,
+        prompt: item[0] as string,
+        marks: 1,
+        options: Array.isArray(item[1]) ? (item[1] as string[]) : undefined,
+        correctOptionIndex: Array.isArray(item[1]) ? 0 : undefined,
+        answer: (Array.isArray(item[1]) ? item[2] : item[1]) as string,
+      })),
+      solution: `6 × 1 = 6 Marks for ${fpExt.ch}.`,
+      markingPoints: ['1 mark per sub-question (6 × 1 = 6 marks).'],
+    },
+  };
+
+  const flamingoShortPool = [
+    ['Why did the peddler sign himself as "Captain von Stahle" (*The Rattrap*)?', 'Edla’s dignified hospitality awakened his moral conscience to rise to the status of a noble Captain.'],
+    ['How did Douglas conquer his residual fear at Lake Wentworth (*Deep Water*)?', 'By swimming across alone and confronting residual panic ("Well, Mr. Terror, what can you do to me?").'],
+    ['Explain the irony in Saheb-e-Alam’s name (*Lost Spring*).', 'Means Lord of the Universe, yet he survives by ragpicking and loses his carefree freedom at a tea stall.'],
+    ['Why did Aunt Jennifer’s fingers flutter through her wool?', 'Due to lifelong fear and emotional oppression under Uncle’s wedding band.'],
+    ['Why did Umberto Eco call himself a university professor who writes novels on Sundays (*The Interview*)?', 'He identified primarily as a semiotics scholar, using spare time ("interstices") for fiction.'],
+    ['What made Kothamangalam Subbu indispensable at Gemini Studios (*Poets and Pancakes*)?', 'Cheerful loyalty, limitless filmmaking creativity, poetic skill, and acting talent.'],
+    ['Why did Sophie confide her Danny Casey secret to Geoff (*Going Places*)?', 'Geoff’s quiet maturity symbolised an exciting wider world she longed to enter.'],
+    ['What was the "childish longing" in *A Roadside Stand*?', 'Rural sellers’ vain hope that a passing city car would stop to buy berries or squash.'],
+    ['Why did Franz’s attitude toward M. Hamel’s ruler change on the last day?', 'Seeing M. Hamel’s dignity and sorrow over losing French filled Franz with deep empathy and respect.'],
+    ['What does Kamala Das’s parting smile at the airport hide (*My Mother at Sixty-Six*)?', 'Her silent agony and fear of losing her frail mother forever.'],
+  ];
+  const q10: PoolQuestion = {
+    chapter: 'Flamingo Short Answers (5 × 2 = 10M)',
+    pyqTag: `CBSE PYQ (Paper ${idx + 1} • 10M)`,
+    type: 'short',
+    marks: 10,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Answer ANY FIVE of the following six Flamingo questions in 40–50 words each:`,
+      subQuestions: Array.from({ length: 6 }, (_, j) => {
+        const item = flamingoShortPool[(idx + j) % flamingoShortPool.length];
+        return { id: `fs${idx}-${j}`, label: `(${j + 1})`, prompt: item[0], marks: 2, answer: item[1] };
+      }),
+      solution: '5 × 2 = 10 Marks (1M Content + 1M Expression each).',
+      markingPoints: ['2 marks for each of any 5 correct answers = 10 marks.'],
+    },
+  };
+
+  const vistasShortPool = [
+    ['Why is Antarctica ideal to study Earth’s past, present, and future?', 'Ice-cores hold 500,000-year-old carbon records, collapsing shelves show present warming, and simple food chains show global impact.'],
+    ['What dilemma did Dr. Sadao face on finding the wounded American POW?', 'Patriotic duty demanded turning the enemy in; medical ethics forbade letting a wounded man die.'],
+    ['How did Mr. Lamb help Derry overcome bitterness (*On the Face of It*)?', 'Never pitied him; taught him via his garden metaphor to embrace life without fearing stares.'],
+    ['What was inside Sam’s letter in Charley’s grandfather’s first-day cover?', 'Sam wrote from 1894 Galesburg confirming the Third Level was real and urging Charley to keep searching.'],
+    ['Why did the Dewan bring an old tiger from People’s Park, Madras?', 'Fearing dismissal when the furious King doubled taxes on failing to find the 100th tiger.'],
+    ['How did Zitkala-Sa resist having her hair shingled (*Memories of Childhood*)?', 'She hid under a bed in a dim room and kicked/scratched wildly until overpowered, refusing inward submission.'],
+  ];
+  const q11: PoolQuestion = {
+    chapter: 'Vistas Short Answers (2 × 2 = 4M)',
+    pyqTag: `CBSE PYQ (Paper ${idx + 1} • 4M)`,
+    type: 'short',
+    marks: 4,
+    primary: {
+      prompt: `[Paper ${idx + 1}] Answer ANY TWO of the following three Vistas questions in 40–50 words each:`,
+      subQuestions: Array.from({ length: 3 }, (_, j) => {
+        const item = vistasShortPool[(idx + j) % vistasShortPool.length];
+        return { id: `vs${idx}-${j}`, label: `(${j + 1})`, prompt: item[0], marks: 2, answer: item[1] };
+      }),
+      solution: '2 × 2 = 4 Marks.',
+      markingPoints: ['2 marks for each of any 2 answers = 4 marks.'],
+    },
+  };
+
+  const longFlamingo = [
+    ['"Freedom from fear is more important than legal justice." Discuss using Gandhi’s Champaran struggle and Mukesh (*Lost Spring*).', 'Both texts show liberation from fear (peasant courage in Champaran; Mukesh’s defiance of bangle-making fatalism) is the true foundation of dignity.'],
+    ['Compare Sophie (*Going Places*) and the peddler (*The Rattrap*) on illusion versus reality.', 'Sophie stays trapped in escapist fantasies, whereas Edla’s compassion redeems the peddler back into moral reality.'],
+    ['How does Douglas (*Deep Water*) prove "All we have to fear is fear itself", echoed by M. Hamel’s call to preserve mother tongue?', 'Methodical courage conquers fear in Douglas; active vigilance protects identity in Alsace.'],
+  ];
+  const [lfQ, lfA] = longFlamingo[idx % longFlamingo.length];
+  const q12: PoolQuestion = {
+    chapter: 'Flamingo Long Answer (5M)',
+    pyqTag: `CBSE PYQ (Paper ${idx + 1} • 5M)`,
+    type: 'long',
+    marks: 5,
+    primary: {
+      prompt: `[Paper ${idx + 1}] ${lfQ} (120–150 words)`,
+      solution: lfA,
+      markingPoints: ['Content: 3M | Expression & Coherence: 2M (Total 5M).'],
+    },
+  };
+
+  const longVistas = [
+    ['"The Tiger King’s obsession with defeating destiny brings his doom." Comment on Kalki’s irony and satire.', 'After killing 99 tigers and thinking he shot the 100th, a tiny sliver from a wooden toy tiger fatally infects him, exposing autocratic vanity.'],
+    ['"Humanity transcends wartime prejudices." Justify with Dr. Sadao and Hana in *The Enemy*.', 'Despite risking treason and losing servants, Sadao operates on Tom and arranges his safe escape by boat.'],
+    ['Both Zitkala-Sa and Bama (*Memories of Childhood*) respond to discrimination with resilience rather than defeat. Elaborate.', 'Zitkala-Sa refuses spiritual surrender during hair-shingling; Bama channels anger into top academic excellence per Annan’s counsel.'],
+  ];
+  const [lvQ, lvA] = longVistas[idx % longVistas.length];
+  const q13: PoolQuestion = {
+    chapter: 'Vistas Long Answer (5M)',
+    pyqTag: `CBSE PYQ (Paper ${idx + 1} • 5M)`,
+    type: 'long',
+    marks: 5,
+    primary: {
+      prompt: `[Paper ${idx + 1}] ${lvQ} (120–150 words)`,
+      solution: lvA,
+      markingPoints: ['Content: 3M | Expression & Coherence: 2M (Total 5M).'],
+    },
+  };
 
   const questions = [
-    buildQuestion(paperId, 1, 'Section A: Reading Skills (22M)', p1),
-    buildQuestion(paperId, 2, 'Section A: Reading Skills (22M)', p2),
+    buildQuestion(paperId, 1, 'Section A: Reading Skills (22M)', q1),
+    buildQuestion(paperId, 2, 'Section A: Reading Skills (22M)', q2),
     buildQuestion(paperId, 3, 'Section B: Creative Writing (18M)', q3),
     buildQuestion(paperId, 4, 'Section B: Creative Writing (18M)', q4),
     buildQuestion(paperId, 5, 'Section B: Creative Writing (18M)', q5),
@@ -963,7 +502,7 @@ export const ENGLISH_PAPERS: SamplePaper[] = PAPER_META_THEMES.map((meta, idx) =
     generalInstructions: [
       'The Question Paper contains THREE sections: Reading (22 Marks), Creative Writing Skills (18 Marks), and Literature (40 Marks).',
       'Attempt questions based on specific instructions for each part.',
-      'Adhere strictly to the word limit (50 words for Notice/Invitation, 120–150 words for Letters/Articles/Long Answers, 40–50 words for Short Answers).',
+      'Adhere strictly to word limits (50 words for Notice/Invitation, 120–150 words for Letters/Articles/Long Answers, 40–50 words for Short Answers).',
       'Internal choices (OR) are provided in Section B and Section C.',
     ],
     sections: [

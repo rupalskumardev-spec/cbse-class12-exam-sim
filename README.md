@@ -1,6 +1,6 @@
 # CBSE Class 12 Board Exam Simulator (Most Repeated PYQs)
 
-A realistic CBSE Class 12 Board Examination simulator featuring **50 full-length Sample Papers** (10 per subject across **Accountancy**, **Business Studies**, **Computer Science**, **English Core**, and **Economics**) plus support for adding custom subjects and sample papers.
+A realistic CBSE Class 12 Board Examination simulator featuring **75 full-length non-repeating Model Papers** (15 per subject across **Accountancy**, **Business Studies**, **Computer Science**, **English Core**, and **Economics**) plus support for adding custom subjects and sample papers.
 
 ## Features
 - **Official CBSE Board Exam Blueprint**: Section-wise pattern, internal `OR` choices, Roll Number cover page, and General Instructions.

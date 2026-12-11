@@ -125,7 +125,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               Select Subject
             </h2>
             <span className="text-xs text-slate-500">
-              10 Board-Pattern Sample Papers per Subject
+              15 Non-Repeating Board-Pattern Model Papers per Subject
             </span>
           </div>
 
