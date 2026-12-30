@@ -119,7 +119,7 @@ export const SolutionReview: React.FC<SolutionReviewProps> = ({
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-2">
                 <Award className="w-4 h-4" />
-                CBSE Board Examination Scorecard & Solution Key
+                Exam Paper Simulator — Scorecard & Official Answer Key
               </div>
               <h2 className="text-2xl font-bold">{paper.title}</h2>
               <p className="text-sm text-slate-300 mt-1">

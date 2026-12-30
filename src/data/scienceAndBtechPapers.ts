@@ -1,0 +1,473 @@
+import type { ExamQuestion, SamplePaper } from '../types/exam';
+import { AR_OPTIONS } from './paperBuilder';
+
+function starterPaper(
+  id: string,
+  subjectId: string,
+  title: string,
+  subtitle: string,
+  questions: ExamQuestion[],
+  recommendedMinutes = 60
+): SamplePaper {
+  const maxMarks = questions.reduce((sum, q) => sum + q.marks, 0);
+  const secNames = Array.from(new Set(questions.map((q) => q.section)));
+  return {
+    id,
+    subjectId,
+    paperNumber: 1,
+    title,
+    subtitle,
+    yearCoverage: 'Starter PYQ Set',
+    difficulty: 'Standard',
+    maxMarks,
+    recommendedMinutes,
+    sourceTag: 'Builtin PYQ',
+    generalInstructions: [
+      `Starter Practice Paper (${questions.length} Questions, ${maxMarks} Marks).`,
+      'Use "Upload PDF" or "AI Generate Paper" above to add full 70M / 80M / 100M papers anytime!',
+    ],
+    sections: secNames.map((name) => ({
+      name,
+      title: name,
+      instructions: `${questions.filter((q) => q.section === name).reduce((s, q) => s + q.marks, 0)} Marks`,
+    })),
+    questions,
+  };
+}
+
+export const SCIENCE_AND_BTECH_STARTER_PAPERS: SamplePaper[] = [
+  starterPaper(
+    'sci-phy-1',
+    'physics',
+    'Physics — Starter PYQ Set 1',
+    'CBSE Class 12 Science • High-Yield Board Questions',
+    [
+      {
+        id: 'sci-phy-1-q1',
+        number: 1,
+        section: 'Section A (1M)',
+        marks: 1,
+        type: 'mcq',
+        chapter: 'Electric Charges & Fields',
+        pyqTag: 'CBSE 2024, 2022',
+        primary: {
+          prompt: 'SI unit of Electric Flux is:',
+          options: ['N·m²/C', 'N/C', 'V/m', 'J/C'],
+          correctOptionIndex: 0,
+          solution: 'Electric flux Φ = E·A has units (N/C)·m² = N·m²/C (or V·m).',
+          markingPoints: ['1 mark for N·m²/C.'],
+        },
+      },
+      {
+        id: 'sci-phy-1-q2',
+        number: 2,
+        section: 'Section A (1M)',
+        marks: 1,
+        type: 'assertion',
+        chapter: 'Current Electricity',
+        pyqTag: 'CBSE 2023 PYQ',
+        primary: {
+          prompt: 'Assertion (A): Drift velocity of electrons in a conductor decreases when temperature rises.\nReason (R): Relaxation time decreases due to more frequent collisions with lattice ions.',
+          options: AR_OPTIONS,
+          correctOptionIndex: 0,
+          solution: 'Both (A) and (R) are true and (R) explains (A) via v_d = (eE/m)τ.',
+          markingPoints: ['1 mark for option (A).'],
+        },
+      },
+      {
+        id: 'sci-phy-1-q3',
+        number: 3,
+        section: 'Section B (3M)',
+        marks: 3,
+        type: 'short',
+        chapter: 'Wave Optics',
+        pyqTag: 'CBSE 2024, 2020',
+        primary: {
+          prompt: 'State Huygens’ Principle and verify the laws of reflection of a plane wavefront incident obliquely on a plane mirror.',
+          solution: 'Each point on a wavefront acts as a secondary wavelet source. Congruent right triangles formed by incident and reflected wavefronts prove ∠i = ∠r.',
+          markingPoints: ['1M Huygens Principle; 2M geometric proof.'],
+        },
+      },
+      {
+        id: 'sci-phy-1-q4',
+        number: 4,
+        section: 'Section C (5M)',
+        marks: 5,
+        type: 'long',
+        chapter: 'Semiconductor Electronics',
+        pyqTag: 'CBSE 2024, 2023',
+        primary: {
+          prompt: 'Draw a neat circuit diagram of a full-wave rectifier using two p-n junction diodes and a centre-tapped transformer. Explain its working with waveforms.',
+          solution: 'D1 conducts during positive half-cycle and D2 during negative half-cycle, maintaining unidirectional current in load R_L.',
+          markingPoints: ['2M circuit; 2M working; 1M waveforms.'],
+        },
+      },
+    ]
+  ),
+  starterPaper(
+    'sci-chem-1',
+    'chemistry',
+    'Chemistry — Starter PYQ Set 1',
+    'CBSE Class 12 Science • Physical, Inorganic & Organic PYQs',
+    [
+      {
+        id: 'sci-chem-1-q1',
+        number: 1,
+        section: 'Section A (1M)',
+        marks: 1,
+        type: 'mcq',
+        chapter: 'Solutions',
+        pyqTag: 'CBSE 2024, 2022',
+        primary: {
+          prompt: 'Which colligative property is preferred for determining the molar mass of macromolecules like proteins?',
+          options: ['Osmotic pressure', 'Elevation in boiling point', 'Depression in freezing point', 'Relative lowering of vapour pressure'],
+          correctOptionIndex: 0,
+          solution: 'Osmotic pressure is measurable at room temperature and has large magnitude even for dilute macromolecule solutions.',
+          markingPoints: ['1 mark for Osmotic pressure.'],
+        },
+      },
+      {
+        id: 'sci-chem-1-q2',
+        number: 2,
+        section: 'Section A (1M)',
+        marks: 1,
+        type: 'mcq',
+        chapter: 'Chemical Kinetics',
+        pyqTag: 'CBSE 2023 PYQ',
+        primary: {
+          prompt: 'For a first-order reaction, the unit of rate constant k is:',
+          options: ['s⁻¹', 'mol L⁻¹ s⁻¹', 'L mol⁻¹ s⁻¹', 'L² mol⁻² s⁻¹'],
+          correctOptionIndex: 0,
+          solution: 'Unit of k for nth order is (mol L⁻¹)^(1−n) s⁻¹; for n = 1 it is s⁻¹.',
+          markingPoints: ['1 mark for s⁻¹.'],
+        },
+      },
+      {
+        id: 'sci-chem-1-q3',
+        number: 3,
+        section: 'Section B (3M)',
+        marks: 3,
+        type: 'short',
+        chapter: 'Aldehydes, Ketones & Acids',
+        pyqTag: 'CBSE 2024, 2021',
+        primary: {
+          prompt: 'Write chemical equations for: (i) Aldol Condensation of ethanal, (ii) Cannizzaro Reaction of benzaldehyde, (iii) Rosenmund Reduction.',
+          solution: '(i) 2CH₃CHO → CH₃CH(OH)CH₂CHO → CH₃CH=CHCHO; (ii) 2C₆H₅CHO + conc. NaOH → C₆H₅CH₂OH + C₆H₅COONa; (iii) RCOCl + H₂ (Pd/BaSO₄) → RCHO.',
+          markingPoints: ['1 mark for each reaction (3 × 1 = 3 marks).'],
+        },
+      },
+      {
+        id: 'sci-chem-1-q4',
+        number: 4,
+        section: 'Section C (5M)',
+        marks: 5,
+        type: 'long',
+        chapter: 'Electrochemistry',
+        pyqTag: 'CBSE 2024, 2023',
+        primary: {
+          prompt: 'State Kohlrausch’s Law of Independent Migration of Ions. Calculate ΔG° and log Kc at 298 K for a Daniel cell with E°_cell = 1.10 V (n = 2, F = 96500 C/mol).',
+          solution: 'ΔG° = −nFE° = −2 × 96500 × 1.10 = −212,300 J/mol = −212.3 kJ/mol. E° = (0.0591/n) log Kc ⇒ log Kc = (1.10 × 2)/0.0591 ≈ 37.22.',
+          markingPoints: ['2M Kohlrausch Law; 1.5M ΔG°; 1.5M log Kc.'],
+        },
+      },
+    ]
+  ),
+  starterPaper(
+    'sci-math-1',
+    'mathematics',
+    'Mathematics — Starter PYQ Set 1',
+    'CBSE Class 12 Science • Calculus, Matrices & Probability',
+    [
+      {
+        id: 'sci-math-1-q1',
+        number: 1,
+        section: 'Section A (1M)',
+        marks: 1,
+        type: 'mcq',
+        chapter: 'Matrices & Determinants',
+        pyqTag: 'CBSE 2024, 2022',
+        primary: {
+          prompt: 'If A is a square matrix of order 3 and |A| = 5, then |adj A| equals:',
+          options: ['25', '5', '125', '15'],
+          correctOptionIndex: 0,
+          solution: '|adj A| = |A|^(n−1) = 5^(3−1) = 25.',
+          markingPoints: ['1 mark for 25.'],
+        },
+      },
+      {
+        id: 'sci-math-1-q2',
+        number: 2,
+        section: 'Section A (1M)',
+        marks: 1,
+        type: 'mcq',
+        chapter: 'Integrals',
+        pyqTag: 'CBSE 2023 PYQ',
+        primary: {
+          prompt: 'The value of ∫ (eˣ (sin x + cos x)) dx is:',
+          options: ['eˣ sin x + C', 'eˣ cos x + C', '−eˣ sin x + C', 'eˣ (sin x − cos x) + C'],
+          correctOptionIndex: 0,
+          solution: 'Using ∫ eˣ[f(x) + f′(x)] dx = eˣ f(x) + C with f(x) = sin x.',
+          markingPoints: ['1 mark for eˣ sin x + C.'],
+        },
+      },
+      {
+        id: 'sci-math-1-q3',
+        number: 3,
+        section: 'Section B (5M)',
+        marks: 5,
+        type: 'long',
+        chapter: 'Probability',
+        pyqTag: 'CBSE 2024, 2021',
+        primary: {
+          prompt: 'State Bayes’ Theorem. Bag I contains 3 red & 4 black balls; Bag II contains 5 red & 6 black balls. One ball drawn at random from one of the bags is found to be red. Find the probability it was drawn from Bag II.',
+          solution: 'P(E1)=P(E2)=1/2; P(R|E1)=3/7; P(R|E2)=5/11. P(E2|R) = (5/11)/(3/7 + 5/11) = 35 / (33 + 35) = 35/68.',
+          markingPoints: ['1M Bayes formula; 2M conditional probs; 2M final 35/68.'],
+        },
+      },
+    ]
+  ),
+  starterPaper(
+    'bt-ec-1',
+    'btech-env-chem',
+    'Environmental Chemistry — Starter Model Paper 1',
+    'B.Tech 1st Semester • University End-Term Pattern',
+    [
+      {
+        id: 'bt-ec-1-q1',
+        number: 1,
+        section: 'Part A (2M Short)',
+        marks: 2,
+        type: 'short',
+        chapter: 'Water Chemistry',
+        pyqTag: 'B.Tech Sem 1 Repeated',
+        primary: {
+          prompt: 'Differentiate between Temporary (Carbonate) Hardness and Permanent (Non-Carbonate) Hardness of water.',
+          solution: 'Temporary hardness is caused by bicarbonates of Ca²⁺/Mg²⁺ and removed by boiling; Permanent hardness is caused by chlorides/sulphates and requires chemical softening (Lime-Soda, Zeolite, Ion-exchange).',
+          markingPoints: ['1M each for cause & removal difference.'],
+        },
+      },
+      {
+        id: 'bt-ec-1-q2',
+        number: 2,
+        section: 'Part A (2M Short)',
+        marks: 2,
+        type: 'short',
+        chapter: 'Green Chemistry',
+        pyqTag: 'B.Tech Sem 1 Repeated',
+        primary: {
+          prompt: 'State any four of the 12 Principles of Green Chemistry.',
+          solution: '1. Prevention of waste; 2. Atom economy; 3. Less hazardous chemical syntheses; 4. Designing safer chemicals & renewable feedstocks.',
+          markingPoints: ['½ mark each for 4 principles.'],
+        },
+      },
+      {
+        id: 'bt-ec-1-q3',
+        number: 3,
+        section: 'Part B (10M Long)',
+        marks: 10,
+        type: 'long',
+        chapter: 'Water Treatment & Corrosion',
+        pyqTag: 'B.Tech Sem 1 Major Q',
+        primary: {
+          prompt: '(a) Explain the EDTA method for estimation of total hardness of water with reactions. (5M)\n(b) Explain electrochemical theory of wet corrosion with rusting reactions and two cathodic protection methods. (5M)',
+          solution: '(a) Uses Eriochrome Black-T (EBT) indicator at pH 10 buffer forming wine-red Ca/Mg-EBT complex, titrated against standard EDTA till sky-blue endpoint.\n(b) Anodic oxidation Fe → Fe²⁺ + 2e⁻; cathodic O₂ reduction; sacrificial anode (Mg/Zn) & impressed current cathodic protection.',
+          markingPoints: ['5M EDTA principle + endpoint; 5M corrosion mechanism + protection.'],
+        },
+      },
+    ]
+  ),
+  starterPaper(
+    'bt-cpl-1',
+    'btech-cpl',
+    'CPL (C Programming & Logic) — Starter Model Paper 1',
+    'B.Tech 1st Semester • University End-Term Pattern',
+    [
+      {
+        id: 'bt-cpl-1-q1',
+        number: 1,
+        section: 'Part A (2M Short)',
+        marks: 2,
+        type: 'short',
+        chapter: 'Operators & Control Flow',
+        pyqTag: 'B.Tech Sem 1 Repeated',
+        primary: {
+          prompt: 'Differentiate between `while` and `do-while` loops in C with syntax.',
+          solution: '`while` is an entry-controlled loop (0 or more iterations); `do-while` is an exit-controlled loop (executes body at least once).',
+          markingPoints: ['1M difference + 1M syntax.'],
+        },
+      },
+      {
+        id: 'bt-cpl-1-q2',
+        number: 2,
+        section: 'Part A (2M Short)',
+        marks: 2,
+        type: 'short',
+        chapter: 'Pointers & Memory',
+        pyqTag: 'B.Tech Sem 1 Repeated',
+        primary: {
+          prompt: 'Compare `malloc()` and `calloc()` in C dynamic memory allocation.',
+          solution: '`malloc(size)` allocates a single uninitialised block (garbage values); `calloc(n, size)` allocates n blocks and zero-initialises all bytes.',
+          markingPoints: ['1M arguments; 1M initialisation difference.'],
+        },
+      },
+      {
+        id: 'bt-cpl-1-q3',
+        number: 3,
+        section: 'Part B (10M Long)',
+        marks: 10,
+        type: 'long',
+        chapter: 'Arrays, Functions & Pointers',
+        pyqTag: 'B.Tech Sem 1 Major Q',
+        primary: {
+          prompt: '(a) Write a C program to multiply two 3×3 matrices using functions. (5M)\n(b) Write a recursive C function to compute Fibonacci series and explain call-by-value vs call-by-reference using swap(). (5M)',
+          solution: 'Matrix multiplication uses triple nested loops `c[i][j] += a[i][k] * b[k][j]`. Call-by-reference passes `&x, &y` to modify original caller variables via pointers.',
+          markingPoints: ['5M Matrix Multiplication; 5M Recursion + Swap via pointers.'],
+        },
+      },
+    ]
+  ),
+  starterPaper(
+    'bt-icc-1',
+    'btech-icc',
+    'ICC — Starter Model Paper 1',
+    'B.Tech 1st Semester • Intro to Computing & Communication',
+    [
+      {
+        id: 'bt-icc-1-q1',
+        number: 1,
+        section: 'Part A (2M Short)',
+        marks: 2,
+        type: 'short',
+        chapter: 'Number Systems',
+        pyqTag: 'B.Tech Sem 1 Repeated',
+        primary: {
+          prompt: 'Convert decimal `(173)₁₀` into Binary and Hexadecimal.',
+          solution: '173 / 2 remainders → `(10101101)₂`; grouping 4 bits `1010 1101` → `(AD)₁₆`.',
+          markingPoints: ['1M Binary; 1M Hexadecimal.'],
+        },
+      },
+      {
+        id: 'bt-icc-1-q2',
+        number: 2,
+        section: 'Part B (10M Long)',
+        marks: 10,
+        type: 'long',
+        chapter: 'Architecture & Logic Gates',
+        pyqTag: 'B.Tech Sem 1 Major Q',
+        primary: {
+          prompt: '(a) Draw and explain Von Neumann Architecture components (ALU, CU, Registers, Memory, I/O). (5M)\n(b) Why are NAND and NOR called Universal Gates? Implement AND, OR, NOT using NAND gates. (5M)',
+          solution: 'Von Neumann uses stored-program concept sharing memory for data & instructions. NOT(A)=NAND(A,A); AND=NAND(NAND(A,B),NAND(A,B)); OR=NAND(NAND(A,A),NAND(B,B)).',
+          markingPoints: ['5M Von Neumann block diagram & roles; 5M Universal Gate proofs.'],
+        },
+      },
+    ]
+  ),
+  starterPaper(
+    'bt-cle-1',
+    'btech-cle',
+    'CLE — Starter Model Paper 1',
+    'B.Tech 1st Semester • Communication & Language in English',
+    [
+      {
+        id: 'bt-cle-1-q1',
+        number: 1,
+        section: 'Part A (2M Short)',
+        marks: 2,
+        type: 'short',
+        chapter: 'Communication Theory',
+        pyqTag: 'B.Tech Sem 1 Repeated',
+        primary: {
+          prompt: 'Distinguish between Verbal and Non-Verbal communication (Kinesics & Proxemics).',
+          solution: 'Verbal uses spoken/written words; Non-Verbal conveys meaning via body language/gestures (Kinesics), eye contact, and physical space (Proxemics).',
+          markingPoints: ['1M each clearly defined.'],
+        },
+      },
+      {
+        id: 'bt-cle-1-q2',
+        number: 2,
+        section: 'Part B (10M Long)',
+        marks: 10,
+        type: 'long',
+        chapter: 'Technical Writing',
+        pyqTag: 'B.Tech Sem 1 Major Q',
+        primary: {
+          prompt: 'Draft a formal Technical Incident Report (200 words) on a server-room overheating failure in your college computer lab, proposing preventive cooling upgrades.',
+          solution: 'Include Standard Technical Report Sections: Title, To/From/Date, Terms of Reference, Findings (sensor log, blocked vents), Conclusion, and Recommendations (redundant HVAC, temperature alerts).',
+          markingPoints: ['3M Report Format; 4M Technical Content; 3M Formal Style.'],
+        },
+      },
+    ]
+  ),
+  starterPaper(
+    'bt-m1-1',
+    'btech-m1',
+    'M1 (Engineering Mathematics-I) — Starter Model Paper 1',
+    'B.Tech 1st Semester • Linear Algebra & Calculus',
+    [
+      {
+        id: 'bt-m1-1-q1',
+        number: 1,
+        section: 'Part A (2M Short)',
+        marks: 2,
+        type: 'short',
+        chapter: 'Matrices & Eigenvalues',
+        pyqTag: 'B.Tech Sem 1 Repeated',
+        primary: {
+          prompt: 'State the Cayley-Hamilton Theorem and find the sum & product of eigenvalues of A = [[4, 1], [2, 3]].',
+          solution: 'Every square matrix satisfies its own characteristic equation. Sum of eigenvalues = Trace(A) = 4 + 3 = 7; Product = det(A) = 12 − 2 = 10.',
+          markingPoints: ['1M statement; 1M trace & determinant.'],
+        },
+      },
+      {
+        id: 'bt-m1-1-q2',
+        number: 2,
+        section: 'Part B (10M Long)',
+        marks: 10,
+        type: 'long',
+        chapter: 'Calculus & Linear Algebra',
+        pyqTag: 'B.Tech Sem 1 Major Q',
+        primary: {
+          prompt: '(a) State Euler’s Theorem for homogeneous functions. If u = sin⁻¹((x² + y²)/(x + y)), prove x(∂u/∂x) + y(∂u/∂y) = tan u. (5M)\n(b) Find the eigenvalues and eigenvectors of A = [[2, 0, 1], [0, 2, 0], [1, 0, 2]]. (5M)',
+          solution: '(a) Let z = sin u = (x²+y²)/(x+y), homogeneous of degree n = 1. By Euler’s theorem x∂z/∂x + y∂z/∂y = 1·z ⇒ cos u(x u_x + y u_y) = sin u ⇒ x u_x + y u_y = tan u.\n(b) Characteristic eq: (2−λ)[(2−λ)²−1] = 0 ⇒ λ = 1, 2, 3.',
+          markingPoints: ['5M Euler proof; 5M Eigenvalues (1,2,3) & Eigenvectors.'],
+        },
+      },
+    ]
+  ),
+  starterPaper(
+    'bt-cnss-1',
+    'btech-cnss',
+    'CNSS — Starter Model Paper 1',
+    'B.Tech 1st Semester • Computer Networks & Security / NSS',
+    [
+      {
+        id: 'bt-cnss-1-q1',
+        number: 1,
+        section: 'Part A (2M Short)',
+        marks: 2,
+        type: 'short',
+        chapter: 'Network Models',
+        pyqTag: 'B.Tech Sem 1 Repeated',
+        primary: {
+          prompt: 'List the 7 layers of the OSI Reference Model in order from Physical to Application.',
+          solution: '1. Physical, 2. Data Link, 3. Network, 4. Transport, 5. Session, 6. Presentation, 7. Application.',
+          markingPoints: ['2 marks for all 7 layers in exact order.'],
+        },
+      },
+      {
+        id: 'bt-cnss-1-q2',
+        number: 2,
+        section: 'Part B (10M Long)',
+        marks: 10,
+        type: 'long',
+        chapter: 'Cyber Security & Cryptography',
+        pyqTag: 'B.Tech Sem 1 Major Q',
+        primary: {
+          prompt: '(a) Compare Symmetric-key (AES) and Asymmetric-key (RSA) cryptography with key-distribution trade-offs. (5M)\n(b) Explain Phishing, Ransomware, and DDoS attacks along with preventive firewall/2FA controls. (5M)',
+          solution: '(a) Symmetric uses single shared key (fast, key-exchange challenge); Asymmetric uses public/private key pair (solves key exchange, slower).\n(b) Phishing deceives credentials; Ransomware encrypts data for extortion; DDoS floods bandwidth. Mitigate via MFA, backups, WAF & rate-limiting.',
+          markingPoints: ['5M Cryptography comparison; 5M Attacks & Mitigations.'],
+        },
+      },
+    ]
+  ),
+];

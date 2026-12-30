@@ -13,7 +13,7 @@ export interface SubQuestion {
 export interface QuestionVariant {
   prompt: string;
   contextBox?: string; // Passage, Case Study, Balance Sheet, Table, or Data
-  codeSnippet?: string; // Python / SQL / Output code block
+  codeSnippet?: string; // Python / C / SQL / Output code block
   options?: string[];
   correctOptionIndex?: number;
   subQuestions?: SubQuestion[];
@@ -54,17 +54,35 @@ export interface SamplePaper {
   sections: SectionInfo[];
   questions: ExamQuestion[];
   isCustom?: boolean;
+  sourceTag?: 'Builtin PYQ' | 'PDF Upload' | 'AI Generated' | 'Custom Builder';
+}
+
+export interface ExamStream {
+  id: string;
+  name: string;
+  isCustom?: boolean;
+}
+
+export interface ExamCategory {
+  id: string;
+  name: string;
+  description: string;
+  streams: ExamStream[];
+  isCustom?: boolean;
 }
 
 export interface SubjectConfig {
   id: string;
+  categoryId: string;
+  streamId: string;
   name: string;
   code: string;
   maxMarks: number;
   defaultDurationMinutes: number;
   tagline: string;
-  accentColor: string; // tailwind/hex token
+  accentColor: string;
   badgeText: string;
+  defaultSyllabus?: string;
   isCustom?: boolean;
 }
 
@@ -94,4 +112,18 @@ export interface ExamAttempt {
   timeRemainingSeconds: number;
   responses: Record<string, StudentResponse>;
   isSubmitted: boolean;
+}
+
+export interface AiSettings {
+  provider: 'gemini' | 'openai';
+  apiKey: string;
+  model: string;
+}
+
+export interface PatternRow {
+  sectionName: string;
+  questionType: QuestionType;
+  count: number;
+  marksEach: number;
+  hasOrChoice: boolean;
 }

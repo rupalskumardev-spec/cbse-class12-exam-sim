@@ -72,7 +72,7 @@ export const PreExamBriefing: React.FC<PreExamBriefingProps> = ({
 
             <div className="text-center exam-paper-serif">
               <p className="text-xs uppercase tracking-[0.2em] text-slate-500 font-sans font-semibold">
-                Central Board of Secondary Education • Class XII Board Simulation
+                Exam Paper Simulator • Official Examination Format
               </p>
               <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1 uppercase tracking-wide">
                 {subject.name}

@@ -738,7 +738,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
         <div className="max-w-4xl w-full mx-auto px-4 py-8 space-y-6">
           <div className="bg-white border-2 border-slate-800 rounded-xl p-6 text-center exam-paper-serif shadow-sm">
             <p className="text-xs font-sans uppercase tracking-widest text-slate-500">
-              CBSE Class XII Board Simulation • Roll No: {rollNumber}
+              Exam Paper Simulator • Roll No: {rollNumber}
             </p>
             <h2 className="text-2xl font-bold uppercase mt-1">{subject.name} (Code {subject.code})</h2>
             <p className="text-sm text-slate-600 font-sans">{paper.title}</p>

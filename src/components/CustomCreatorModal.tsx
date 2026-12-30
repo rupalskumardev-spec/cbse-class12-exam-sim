@@ -1,32 +1,59 @@
 import React, { useState } from 'react';
 import { Plus, Trash2, Upload, X } from 'lucide-react';
-import type { ExamQuestion, QuestionType, SamplePaper, SubjectConfig } from '../types/exam';
+import type {
+  ExamCategory,
+  ExamQuestion,
+  QuestionType,
+  SamplePaper,
+  SubjectConfig,
+} from '../types/exam';
 
 interface CustomCreatorModalProps {
-  mode: 'subject' | 'paper';
+  mode: 'category' | 'stream' | 'subject' | 'paper';
+  categories: ExamCategory[];
+  activeCategoryId: string;
+  activeStreamId: string;
   subjects: SubjectConfig[];
   activeSubjectId: string;
   existingPaperCountForSubject: number;
   onClose: () => void;
+  onAddCategory: (category: ExamCategory) => void;
+  onAddStream: (categoryId: string, streamName: string) => void;
   onAddSubject: (subject: SubjectConfig) => void;
   onAddPaper: (paper: SamplePaper) => void;
 }
 
 export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
   mode,
+  categories,
+  activeCategoryId,
+  activeStreamId,
   subjects,
   activeSubjectId,
   existingPaperCountForSubject,
   onClose,
+  onAddCategory,
+  onAddStream,
   onAddSubject,
   onAddPaper,
 }) => {
+  // Category form state
+  const [catName, setCatName] = useState('');
+  const [catDesc, setCatDesc] = useState('Custom Section & Sample Paper Collection');
+  const [catDefaultStream, setCatDefaultStream] = useState('Core Subjects');
+
+  // Stream form state
+  const [streamCatId, setStreamCatId] = useState(activeCategoryId);
+  const [streamName, setStreamName] = useState('');
+
   // Subject form state
+  const [subCategoryId, setSubCategoryId] = useState(activeCategoryId);
+  const [subStreamId, setSubStreamId] = useState(activeStreamId);
   const [subName, setSubName] = useState('');
-  const [subCode, setSubCode] = useState('041');
+  const [subCode, setSubCode] = useState('SUB-101');
   const [subMaxMarks, setSubMaxMarks] = useState(80);
   const [subDuration, setSubDuration] = useState(180);
-  const [subTagline, setSubTagline] = useState('CBSE Class 12 Custom Board Practice');
+  const [subTagline, setSubTagline] = useState('Custom Exam Practice & Sample Papers');
 
   // Paper form state
   const [targetSubjectId, setTargetSubjectId] = useState(activeSubjectId);
@@ -47,7 +74,7 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
       marks: 1,
       type: 'mcq',
       chapter: 'Custom Chapter',
-      pyqTag: 'User Added PYQ',
+      pyqTag: 'User Added',
       primary: {
         prompt: 'Sample MCQ: Enter your question text here...',
         options: ['Option A', 'Option B', 'Option C', 'Option D'],
@@ -57,6 +84,9 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
       },
     },
   ]);
+
+  const activeCategoryForSub =
+    categories.find((c) => c.id === subCategoryId) || categories[0];
 
   const addDraftQuestion = (qType: QuestionType) => {
     const nextNum = questions.length + 1;
@@ -68,7 +98,7 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
       marks: isMcq ? 1 : qType === 'short' ? 3 : 5,
       type: qType,
       chapter: 'Custom Topic',
-      pyqTag: 'User Added PYQ',
+      pyqTag: 'User Added',
       primary: isMcq
         ? {
             prompt: '',
@@ -80,7 +110,7 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
         : {
             prompt: '',
             solution: '',
-            markingPoints: ['Step-wise marking as per CBSE scheme.'],
+            markingPoints: ['Step-wise marking as per official scheme.'],
           },
     };
     setQuestions((prev) => [...prev, newQ]);
@@ -92,17 +122,46 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
     );
   };
 
+  const handleSaveCategory = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!catName.trim()) return;
+    const catId = `custom-cat-${catName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
+    const streamId = `${catId}-stream-1`;
+    onAddCategory({
+      id: catId,
+      name: catName.trim(),
+      description: catDesc.trim() || 'User-created Exam Section',
+      streams: [{ id: streamId, name: catDefaultStream.trim() || 'All Subjects', isCustom: true }],
+      isCustom: true,
+    });
+    onClose();
+  };
+
+  const handleSaveStream = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!streamName.trim()) return;
+    onAddStream(streamCatId, streamName.trim());
+    onClose();
+  };
+
   const handleSaveSubject = (e: React.FormEvent) => {
     e.preventDefault();
     if (!subName.trim()) return;
     const id = `custom-sub-${subName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
+    const validStreamId =
+      activeCategoryForSub.streams.some((s) => s.id === subStreamId)
+        ? subStreamId
+        : activeCategoryForSub.streams[0]?.id || 'core';
+
     onAddSubject({
       id,
+      categoryId: subCategoryId,
+      streamId: validStreamId,
       name: subName.trim(),
-      code: subCode.trim() || '000',
+      code: subCode.trim() || 'CUSTOM',
       maxMarks: subMaxMarks,
       defaultDurationMinutes: subDuration,
-      tagline: subTagline.trim() || 'Custom Class 12 Subject',
+      tagline: subTagline.trim() || 'Custom Exam Practice Subject',
       accentColor: 'teal',
       badgeText: `Custom • ${subMaxMarks}M`,
       isCustom: true,
@@ -135,8 +194,9 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
           difficulty: 'Standard',
           maxMarks: totalM,
           recommendedMinutes: paperDuration,
+          sourceTag: 'Custom Builder',
           generalInstructions: [
-            `Custom CBSE practice paper with ${parsedQuestions.length} questions.`,
+            `Custom practice paper with ${parsedQuestions.length} questions.`,
             'All questions are compulsory.',
           ],
           sections: secNames.map((name) => ({
@@ -172,10 +232,11 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
       paperNumber: existingPaperCountForSubject + 1,
       title: `${sub.name} — ${paperTitle.trim() || 'Custom Sample Paper'}`,
       subtitle: 'User Created Sample Paper & Answer Key',
-      yearCoverage: 'Custom PYQ Set',
+      yearCoverage: 'Custom Set',
       difficulty: 'Standard',
       maxMarks: totalMarks,
       recommendedMinutes: paperDuration,
+      sourceTag: 'Custom Builder',
       generalInstructions: [
         `This custom paper contains ${validQs.length} questions totalling ${totalMarks} marks.`,
         `Time allowed: ${paperDuration === 180 ? '3 Hours' : '2½ Hours'}.`,
@@ -202,9 +263,13 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
       <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <h2 className="text-lg font-bold text-slate-900">
-            {mode === 'subject'
-              ? 'Add New Class 12 Subject'
-              : 'Create / Add Custom Sample Paper'}
+            {mode === 'category'
+              ? 'Add New Section / Course (e.g. B.Tech 2nd Sem, Class 10, JEE)'
+              : mode === 'stream'
+              ? 'Add New Stream / Sub-Section (e.g. Humanities, AIML)'
+              : mode === 'subject'
+              ? 'Add New Subject'
+              : 'Create / Add Sample Paper Manually'}
           </h2>
           <button
             onClick={onClose}
@@ -214,9 +279,153 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
           </button>
         </div>
 
-        {mode === 'subject' ? (
+        {mode === 'category' && (
+          <form onSubmit={handleSaveCategory} className="p-6 space-y-4 overflow-y-auto">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Section / Course Name *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g., B.Tech 2nd Semester, Class 10 CBSE, NEET Mock"
+                value={catName}
+                onChange={(e) => setCatName(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  First Sub-Section / Stream Name
+                </label>
+                <input
+                  type="text"
+                  value={catDefaultStream}
+                  onChange={(e) => setCatDefaultStream(e.target.value)}
+                  placeholder="e.g., All Subjects or CSE"
+                  className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Description
+                </label>
+                <input
+                  type="text"
+                  value={catDesc}
+                  onChange={(e) => setCatDesc(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer"
+              >
+                Create Section
+              </button>
+            </div>
+          </form>
+        )}
+
+        {mode === 'stream' && (
+          <form onSubmit={handleSaveStream} className="p-6 space-y-4 overflow-y-auto">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Parent Section
+              </label>
+              <select
+                value={streamCatId}
+                onChange={(e) => setStreamCatId(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+              >
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Sub-Section / Stream Name *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g., Humanities / Arts, CSE Branch, Electronics"
+                value={streamName}
+                onChange={(e) => setStreamName(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer"
+              >
+                Add Sub-Section
+              </button>
+            </div>
+          </form>
+        )}
+
+        {mode === 'subject' && (
           <form onSubmit={handleSaveSubject} className="p-6 space-y-4 overflow-y-auto">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Section / Course
+                </label>
+                <select
+                  value={subCategoryId}
+                  onChange={(e) => {
+                    const nextCatId = e.target.value;
+                    setSubCategoryId(nextCatId);
+                    const found = categories.find((c) => c.id === nextCatId);
+                    if (found?.streams[0]) setSubStreamId(found.streams[0].id);
+                  }}
+                  className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+                >
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Stream / Sub-Section
+                </label>
+                <select
+                  value={subStreamId}
+                  onChange={(e) => setSubStreamId(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+                >
+                  {activeCategoryForSub.streams.map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {st.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Subject Name *
@@ -224,7 +433,7 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Mathematics, Applied Maths, Physical Education"
+                  placeholder="e.g., Biology, Applied Maths, Data Structures"
                   value={subName}
                   onChange={(e) => setSubName(e.target.value)}
                   className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
@@ -232,7 +441,7 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  CBSE Subject Code
+                  Subject Code
                 </label>
                 <input
                   type="text"
@@ -250,8 +459,8 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
                   onChange={(e) => setSubMaxMarks(Number(e.target.value))}
                   className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                 >
-                  <option value={80}>80 Marks (Theory)</option>
-                  <option value={70}>70 Marks (With Practical)</option>
+                  <option value={80}>80 Marks</option>
+                  <option value={70}>70 Marks</option>
                   <option value={100}>100 Marks</option>
                 </select>
               </div>
@@ -297,7 +506,9 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
               </button>
             </div>
           </form>
-        ) : (
+        )}
+
+        {mode === 'paper' && (
           <div className="flex-1 flex flex-col overflow-hidden">
             <div className="p-5 overflow-y-auto space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -396,7 +607,7 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
                             }
                             className="px-2 py-1 rounded border border-slate-300 bg-white text-xs font-bold"
                           >
-                            {[1, 2, 3, 4, 5, 6].map((m) => (
+                            {[1, 2, 3, 4, 5, 6, 10].map((m) => (
                               <option key={m} value={m}>
                                 {m} {m === 1 ? 'Mark' : 'Marks'}
                               </option>
@@ -463,7 +674,7 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
 
                       <textarea
                         rows={2}
-                        placeholder="Official Answer / CBSE Marking Scheme explanation..."
+                        placeholder="Official Answer / Marking Scheme explanation..."
                         value={q.primary.solution}
                         onChange={(e) =>
                           updateDraftQuestion(idx, {
@@ -490,7 +701,7 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      Add 3M Short Q
+                      Add Short Q
                     </button>
                     <button
                       type="button"
@@ -498,7 +709,7 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      Add 5M/6M Long Q
+                      Add Long Q
                     </button>
                   </div>
                 </div>
@@ -514,7 +725,7 @@ export const CustomCreatorModal: React.FC<CustomCreatorModalProps> = ({
                       setJsonInput(e.target.value);
                       setJsonError('');
                     }}
-                    placeholder={`[\n  {\n    "section": "Section A",\n    "marks": 1,\n    "type": "mcq",\n    "chapter": "Chapter 1",\n    "pyqTag": "CBSE 2024",\n    "primary": {\n      "prompt": "Your question?",\n      "options": ["A", "B", "C", "D"],\n      "correctOptionIndex": 0,\n      "solution": "Explanation",\n      "markingPoints": ["1 mark"]\n    }\n  }\n]`}
+                    placeholder={`[\n  {\n    "section": "Section A",\n    "marks": 1,\n    "type": "mcq",\n    "chapter": "Chapter 1",\n    "pyqTag": "2024 PYQ",\n    "primary": {\n      "prompt": "Your question?",\n      "options": ["A", "B", "C", "D"],\n      "correctOptionIndex": 0,\n      "solution": "Explanation",\n      "markingPoints": ["1 mark"]\n    }\n  }\n]`}
                     className="w-full code-mono text-xs p-3 rounded-xl border border-slate-300 bg-slate-900 text-emerald-300"
                   />
                   {jsonError && <p className="text-xs text-rose-600 font-semibold">{jsonError}</p>}
